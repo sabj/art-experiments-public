@@ -5,11 +5,11 @@
 
 An interactive flight through the campus.
 
-| Status | Version | Date | Public |
-|---|---|---|---|
-| published | 1.0.0 | 2026-09-01 | yes |
+| Version | Date |
+|---|---|
+| 1.0.0 | 2026-09-01 |
 
-[Live](https://samjackson.org/experiments/yale/) · [Code](./)
+[Live](https://samjackson.org/experiments/yale/)
 <!-- /generated -->
 
 ## License

@@ -5,11 +5,11 @@
 
 A personal geography through four places.
 
-| Status | Version | Date | Public |
-|---|---|---|---|
-| published | 1.0.0 | 2026-08-20 | yes |
+| Version | Date |
+|---|---|
+| 1.0.0 | 2026-08-20 |
 
-[Live](https://samjackson.org/experiments/maps/) · [Code](./)
+[Live](https://samjackson.org/experiments/maps/)
 <!-- /generated -->
 
 ## License

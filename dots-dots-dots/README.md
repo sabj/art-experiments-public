@@ -5,11 +5,11 @@
 
 Eight public-domain drawings and prints of ruins, rendered as interactive halftone dots. Move the pointer to disturb the dots, switch between artworks, or add your own photograph.
 
-| Status | Version | Date | Public |
-|---|---|---|---|
-| published | 0.3.0 | 2026-12-13 | yes |
+| Version | Date |
+|---|---|
+| 0.3.0 | 2026-12-13 |
 
-[Live](https://samjackson.org/experiments/dots-dots-dots/) · [Code](./) · [Blog](https://samjackson.org/writing/particles-from-prints/)
+[Live](https://samjackson.org/experiments/dots-dots-dots/) · [Blog](https://samjackson.org/writing/particles-from-prints/)
 <!-- /generated -->
 
 Eight public-domain drawings and prints of ruins, drawn as halftone dots. The dots fly from one artwork to the next and react to the pointer. Credits and museum records for each artwork are in [SOURCES.md](./SOURCES.md).

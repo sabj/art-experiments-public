@@ -17,5 +17,6 @@
     "wait": 4000,
     "seconds": 6,
     "scroll": 1500
-  }
+  },
+  "publicSlug": "deconstructing-paint"
 }

@@ -5,11 +5,11 @@
 
 Real dune fields, drawn from their elevation data, under a sun that moves.
 
-| Status | Version | Date | Public |
-|---|---|---|---|
-| published | 1.0.0 | 2026-09-11 | yes |
+| Version | Date |
+|---|---|
+| 1.0.0 | 2026-09-11 |
 
-[Live](https://samjackson.org/experiments/dune/) · [Code](./) · [Blog](https://samjackson.org/writing/real-sand-dunes-virtual-camels/)
+[Live](https://samjackson.org/experiments/dune/) · [Blog](https://samjackson.org/writing/real-sand-dunes-virtual-camels/)
 <!-- /generated -->
 
 ## License

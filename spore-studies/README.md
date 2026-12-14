@@ -5,9 +5,9 @@
 
 Mushroom plates that paint themselves, then morph into one another.
 
-| Status | Version | Date | Public |
-|---|---|---|---|
-| published | 1.0.0 | 2026-10-19 | yes |
+| Version | Date |
+|---|---|
+| 1.0.0 | 2026-10-19 |
 
 [Live](https://samjackson.org/experiments/fungi/) · [Code](https://github.com/sabj/unpainting/tree/main/demos/fungi)
 <!-- /generated -->

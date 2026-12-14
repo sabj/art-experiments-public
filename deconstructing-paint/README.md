@@ -5,9 +5,9 @@
 
 Studies in ink, watercolor, and movement, plus a lab you can paint in.
 
-| Status | Version | Date | Public |
-|---|---|---|---|
-| published | 0.4.0 | 2026-09-05 | yes |
+| Version | Date |
+|---|---|
+| 0.4.0 | 2026-09-05 |
 
 [Live](https://samjackson.org/experiments/paint/) · [Code](https://github.com/sabj/unpainting) · Blog [1](https://samjackson.org/writing/whats-a-painting-anyway-part-1/), [2](https://samjackson.org/writing/whats-a-painting-anyway-part-2/)
 <!-- /generated -->
