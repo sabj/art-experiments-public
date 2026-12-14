@@ -1,0 +1,18 @@
+{
+  "title": "Dots Dots Dots",
+  "description": "Eight public-domain drawings and prints of ruins, rendered as interactive halftone dots. Move the pointer to disturb the dots, switch between artworks, or add your own photograph.",
+  "version": "0.3.0",
+  "date": "2026-12-13",
+  "status": "published",
+  "public": true,
+  "links": {
+    "live": "https://samjackson.org/experiments/dots-dots-dots/",
+    "blog": [
+      "https://samjackson.org/writing/particles-from-prints/"
+    ]
+  },
+  "capture": {
+    "wait": 200,
+    "seconds": 6
+  }
+}

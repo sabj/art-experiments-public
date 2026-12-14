@@ -1,0 +1,21 @@
+{
+  "title": "Deconstructing Paint",
+  "description": "Studies in ink, watercolor, and movement, plus a lab you can paint in.",
+  "version": "0.4.0",
+  "date": "2026-09-05",
+  "status": "published",
+  "public": true,
+  "links": {
+    "live": "https://samjackson.org/experiments/paint/",
+    "code": "https://github.com/sabj/unpainting",
+    "blog": [
+      "https://samjackson.org/writing/whats-a-painting-anyway-part-1/",
+      "https://samjackson.org/writing/whats-a-painting-anyway-part-2/"
+    ]
+  },
+  "capture": {
+    "wait": 4000,
+    "seconds": 6,
+    "scroll": 1500
+  }
+}

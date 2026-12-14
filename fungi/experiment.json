@@ -1,0 +1,12 @@
+{
+  "title": "Spore Studies",
+  "description": "Mushroom plates that paint themselves, then morph into one another.",
+  "version": "1.0.0",
+  "date": "2026-10-19",
+  "status": "published",
+  "public": true,
+  "links": {
+    "live": "https://samjackson.org/experiments/fungi/",
+    "code": "https://github.com/sabj/unpainting/tree/main/demos/fungi"
+  }
+}

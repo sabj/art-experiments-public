@@ -1,0 +1,71 @@
+{
+  "experiments": [
+    {
+      "slug": "dots-dots-dots",
+      "title": "Dots Dots Dots",
+      "description": "Eight public-domain drawings and prints of ruins, rendered as interactive halftone dots. Move the pointer to disturb the dots, switch between artworks, or add your own photograph.",
+      "version": "0.3.0",
+      "date": "2026-12-13",
+      "status": "published",
+      "blog": [
+        "https://samjackson.org/writing/particles-from-prints/"
+      ],
+      "href": "./dots-dots-dots/"
+    },
+    {
+      "slug": "fungi",
+      "title": "Spore Studies",
+      "description": "Mushroom plates that paint themselves, then morph into one another.",
+      "version": "1.0.0",
+      "date": "2026-10-19",
+      "status": "published",
+      "blog": [],
+      "href": "https://samjackson.org/experiments/fungi/"
+    },
+    {
+      "slug": "dune",
+      "title": "DUNE",
+      "description": "Real dune fields, drawn from their elevation data, under a sun that moves.",
+      "version": "1.0.0",
+      "date": "2026-09-11",
+      "status": "published",
+      "blog": [
+        "https://samjackson.org/writing/real-sand-dunes-virtual-camels/"
+      ],
+      "href": "./dune/"
+    },
+    {
+      "slug": "paint",
+      "title": "Deconstructing Paint",
+      "description": "Studies in ink, watercolor, and movement, plus a lab you can paint in.",
+      "version": "0.4.0",
+      "date": "2026-09-05",
+      "status": "published",
+      "blog": [
+        "https://samjackson.org/writing/whats-a-painting-anyway-part-1/",
+        "https://samjackson.org/writing/whats-a-painting-anyway-part-2/"
+      ],
+      "href": "https://samjackson.org/experiments/paint/"
+    },
+    {
+      "slug": "yale",
+      "title": "AI and Blender at Yale",
+      "description": "An interactive flight through the campus.",
+      "version": "1.0.0",
+      "date": "2026-09-01",
+      "status": "published",
+      "blog": [],
+      "href": "./yale/"
+    },
+    {
+      "slug": "maps",
+      "title": "Maps via Sol LeWitt",
+      "description": "A personal geography through four places.",
+      "version": "1.0.0",
+      "date": "2026-08-20",
+      "status": "published",
+      "blog": [],
+      "href": "./maps/"
+    }
+  ]
+}

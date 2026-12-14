@@ -1,0 +1,16 @@
+{
+  "title": "AI and Blender at Yale",
+  "description": "An interactive flight through the campus.",
+  "version": "1.0.0",
+  "date": "2026-09-01",
+  "status": "published",
+  "public": true,
+  "links": {
+    "live": "https://samjackson.org/experiments/yale/"
+  },
+  "capture": {
+    "wait": 8000,
+    "seconds": 6,
+    "drag": 500
+  }
+}

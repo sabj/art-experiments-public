@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Four Places</title>
+  <meta name="description" content="Four places on one animated cartographic plate: the Bay, New Haven, Boston, and New York.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Four Places">
+  <meta property="og:description" content="Four places on one animated cartographic plate: the Bay, New Haven, Boston, and New York.">
+  <link rel="icon" href="data:,">
+  <link rel="apple-touch-icon" href="data:,">
+  <link rel="preload" href="./assets/fonts/archivo-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <script data-cfasync="false">
+    (() => {
+      const params = new URLSearchParams(location.search);
+      const allowed = new Set(['redwood-city', 'new-haven', 'boston', 'new-york']);
+      const requested = params.get('place');
+      const comparing = params.get('compare') === 'seams';
+      document.documentElement.classList.toggle('is-comparing', comparing);
+      const place = (params.get('storylab') === '1' || comparing) && allowed.has(requested)
+        ? requested : 'redwood-city';
+      const preload = document.createElement('link');
+      preload.rel = 'preload';
+      preload.as = 'fetch';
+      preload.crossOrigin = 'anonymous';
+      preload.fetchPriority = 'high';
+      preload.href = `./src/places/${place}.base.bin.gz?build=20260901b`;
+      document.head.append(preload);
+    })();
+  </script>
+  <link rel="modulepreload" href="./src/main.js?build=20260905a">
+  <link rel="modulepreload" href="./src/data.js?build=20260901b">
+  <link rel="modulepreload" href="./src/motion.js">
+  <link rel="modulepreload" href="./src/renderer.js?build=20260904f">
+  <link rel="modulepreload" href="./src/road-detail.js">
+  <link rel="modulepreload" href="./src/style.js?build=20260904b">
+  <link rel="modulepreload" href="./src/camera.js?build=20260905a">
+  <link rel="modulepreload" href="./src/fog-weather.js">
+  <link rel="modulepreload" href="./src/choreography-spec.js">
+  <link rel="modulepreload" href="./src/shaders.js?build=20260904e">
+  <style>
+    @font-face {
+      font-family:"Archivo";
+      src:url("./assets/fonts/archivo-latin-variable.woff2") format("woff2");
+      font-style:normal;
+      font-weight:100 900;
+      font-stretch:62% 125%;
+      font-display:swap;
+    }
+    :root {
+      color-scheme:dark;
+      --ink:#e2e7e8;
+      --muted:#9ca8ad;
+      --quiet:#738188;
+      --line:rgba(190,207,213,.24);
+      --panel:rgba(7,14,22,.94);
+      --accent:#b9d4e1;
+      --ease-out:cubic-bezier(.16,1,.3,1);
+      --display:Archivo,"Helvetica Neue",ui-sans-serif,system-ui,sans-serif;
+      --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    }
+    * { box-sizing:border-box; }
+    html, body { width:100%; min-height:100%; margin:0; overflow:hidden; background:#09121f; }
+    body { color:var(--ink); font:11px/1.35 var(--mono); -webkit-font-smoothing:antialiased; }
+    button, a, summary, input { -webkit-tap-highlight-color:transparent; }
+    button, summary { font:inherit; }
+    a { color:inherit; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+
+    .fallback-scene {
+      position:fixed; inset:0; z-index:0; overflow:hidden;
+      background:
+        radial-gradient(ellipse at 78% 74%,rgba(137,165,177,.34),transparent 33%),
+        radial-gradient(ellipse at 22% 68%,rgba(75,98,104,.52),transparent 38%),
+        linear-gradient(155deg,#111d28 0%,#21313b 48%,#697b7c 100%);
+      transition:opacity .65s var(--ease-out);
+    }
+    .fallback-scene::before, .fallback-scene::after {
+      content:""; position:absolute; inset:-16%; opacity:.24; transform:rotate(-8deg);
+      background-image:
+        repeating-linear-gradient(31deg,transparent 0 64px,rgba(215,226,226,.22) 65px,transparent 66px),
+        repeating-linear-gradient(149deg,transparent 0 64px,rgba(215,226,226,.14) 65px,transparent 66px);
+      mask-image:radial-gradient(ellipse 66% 54% at 52% 62%,#000,transparent 72%);
+    }
+    .fallback-scene::after { opacity:.16; transform:rotate(12deg) scale(.72); }
+    html.webgl-active .fallback-scene { opacity:0; }
+    #plate {
+      position:fixed; inset:0; z-index:1; display:block; width:100vw; height:100vh;
+      width:100dvw; height:100dvh; opacity:1; touch-action:none;
+      background:transparent;
+      transition:opacity .55s var(--ease-out),transform .28s var(--ease-out);
+    }
+    html.is-leaving #plate { transform:scale(1.012); opacity:.54; }
+
+    .shell { position:fixed; inset:0; z-index:2; pointer-events:none; }
+    .identity {
+      position:absolute; top:18%; left:0; right:0;
+      padding-inline:clamp(18px,4vw,72px); text-align:center; pointer-events:none;
+      animation:identity-arrive 1.25s var(--ease-out) both;
+      transition:opacity .22s ease,transform .32s var(--ease-out);
+    }
+    .identity h1 {
+      display:inline-block; max-width:100%; margin:0; color:rgba(239,242,240,.97);
+      font-family:var(--display); font-size:clamp(3rem,8vw,10rem); font-weight:270;
+      font-stretch:118%; line-height:1; letter-spacing:.145em; text-indent:.145em;
+      text-transform:uppercase; white-space:nowrap;
+      -webkit-text-stroke:.5px rgba(5,12,17,.64); paint-order:stroke fill;
+      text-shadow:0 1px 2px rgba(0,0,0,.85),0 3px 12px rgba(0,0,0,.44);
+      font-synthesis:none;
+    }
+    .identity h1 span { display:block; }
+
+    .place-journey {
+      position:absolute; left:max(16px,env(safe-area-inset-left)); bottom:max(18px,env(safe-area-inset-bottom));
+      display:grid; gap:5px; pointer-events:auto;
+      text-shadow:0 1px 2px #03090e,0 2px 8px rgba(3,9,14,.85);
+      animation:chrome-arrive .75s var(--ease-out) .3s both;
+      transition:opacity .18s ease,transform .26s var(--ease-out);
+    }
+    .place-index { color:rgba(218,228,229,.90); font-size:9px; letter-spacing:.19em; text-transform:uppercase; }
+    .place-row { display:flex; align-items:baseline; gap:clamp(15px,2.5vw,32px); }
+    #place-name {
+      min-width:clamp(92px,12vw,150px); color:var(--ink); font-family:var(--display);
+      font-size:clamp(1.15rem,1.8vw,1.65rem); font-weight:300; line-height:1;
+      letter-spacing:.08em;
+    }
+    #explore-action {
+      min-height:44px; padding:0; border:0; border-bottom:1px solid rgba(211,224,228,.46);
+      color:rgba(239,242,240,.96); background:none; cursor:pointer;
+      font:9px/1 var(--mono); letter-spacing:.15em; text-transform:uppercase;
+      transition:color .18s ease,border-color .18s ease,transform .18s var(--ease-out);
+    }
+    #explore-action:hover, #explore-action:focus-visible { color:#fff; border-color:#fff; transform:translateX(2px); }
+
+    #debug-toggle {
+      position:absolute; right:max(12px,env(safe-area-inset-right)); bottom:max(12px,env(safe-area-inset-bottom));
+      z-index:5; display:grid; place-items:center; width:44px; height:44px; padding:0;
+      color:rgba(220,231,235,.58); background:transparent; border:0; cursor:pointer;
+      font:16px/1 var(--mono); transition:color .2s ease,transform .2s var(--ease-out);
+      pointer-events:auto; animation:chrome-arrive .75s var(--ease-out) .38s both;
+    }
+    #debug-toggle:hover, #debug-toggle:focus-visible, #debug-toggle[aria-expanded="true"] { color:#fff; transform:rotate(18deg); }
+    :focus-visible { outline:1px solid var(--accent); outline-offset:4px; }
+    html.is-leaving .identity { opacity:0; transform:translateY(-5px); }
+    html.is-leaving .place-journey { opacity:0; transform:translateY(5px); }
+
+    #controls {
+      position:absolute; right:max(14px,env(safe-area-inset-right)); bottom:max(62px,calc(env(safe-area-inset-bottom) + 56px));
+      z-index:6; width:min(560px,calc(100vw - 28px)); max-height:calc(100vh - 82px);
+      overflow:auto; color:var(--muted); background:var(--panel); border:1px solid rgba(180,201,211,.38);
+      box-shadow:0 18px 60px rgba(3,8,13,.32); pointer-events:auto;
+      animation:tray-in .32s var(--ease-out) both;
+    }
+    #controls[hidden] { display:none; }
+    @supports (backdrop-filter:blur(8px)) { #controls { background:rgba(7,14,22,.88); backdrop-filter:blur(10px); } }
+    .debug-head {
+      position:sticky; top:0; z-index:2; display:grid; grid-template-columns:1fr auto auto;
+      align-items:center; gap:12px; min-height:44px; padding:0 8px 0 12px;
+      color:#d9e4e8; background:rgba(7,14,22,.98); border-bottom:1px solid var(--line);
+      font-size:9px; letter-spacing:.18em; text-transform:uppercase;
+    }
+    #debug-close { display:grid; place-items:center; width:36px; height:36px; padding:0; border:0; color:var(--muted); background:none; cursor:pointer; }
+    .debug-body { display:grid; grid-template-columns:1fr 1fr; align-items:start; gap:8px; padding:8px; }
+    .cluster, #controls details { border:1px solid var(--line); background:rgba(12,22,33,.82); }
+    .cluster { grid-column:1/-1; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); }
+    #controls button, #controls summary { color:var(--muted); background:transparent; border:0; letter-spacing:.04em; }
+    #controls button { min-height:36px; padding:0 10px; border-right:1px solid var(--line); cursor:pointer; }
+    #controls button:nth-child(4n) { border-right:0; }
+    #controls button:hover, #controls button:focus-visible, #controls button[aria-pressed="true"] { color:var(--ink); background:rgba(140,165,190,.09); }
+    #controls button[aria-pressed="true"] { box-shadow:inset 0 -2px var(--accent); }
+    #controls details { min-width:0; }
+    #controls summary { display:flex; justify-content:space-between; cursor:pointer; padding:10px 12px; list-style:none; }
+    #controls summary::-webkit-details-marker { display:none; }
+    .settings { display:grid; grid-template-columns:58px 1fr 44px; gap:8px; align-items:center; padding:2px 12px 11px; }
+    .settings button { min-height:24px; padding:0 3px; border:1px solid var(--line); color:#a9c6de; }
+    #controls input { width:100%; accent-color:var(--accent); }
+    #controls output { text-align:right; color:#a9c6de; }
+    .pixel-quality { grid-column:1/-1; display:flex; align-items:center; gap:12px; padding:6px 4px; color:var(--muted); }
+    #pixel-quality { min-height:36px; flex:1; color:var(--ink); background:#101c28; border:1px solid var(--line); padding:4px 8px; font:inherit; }
+    .readout { grid-column:1/-1; padding:5px 4px 2px; color:var(--quiet); overflow-wrap:anywhere; }
+    #phase { color:#c5d5e4; }
+    #status { margin-top:4px; font-size:9px; opacity:.78; }
+    #error {
+      position:absolute; left:max(16px,env(safe-area-inset-left)); right:max(16px,env(safe-area-inset-right));
+      bottom:max(78px,calc(env(safe-area-inset-bottom) + 62px)); z-index:7; max-width:52ch;
+      margin:auto; padding:10px 12px; color:#f0c1b9; border:1px solid rgba(230,140,120,.56);
+      background:rgba(31,9,8,.9); pointer-events:auto;
+    }
+
+    @keyframes identity-arrive {
+      from { opacity:0; filter:blur(22px); transform:translateY(.12em) scale(1.14); letter-spacing:.23em; }
+      to { opacity:.97; filter:blur(0); transform:none; letter-spacing:.145em; }
+    }
+    @keyframes chrome-arrive { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+    @keyframes tray-in { from { opacity:0; transform:translateY(8px) scale(.985); } to { opacity:1; transform:none; } }
+
+    @media (max-width:720px) {
+      .identity { padding-inline:14px; }
+      .identity h1 { font-size:clamp(2.25rem,12.5vw,5.5rem); letter-spacing:.105em; text-indent:.105em; }
+      .place-journey { left:max(12px,env(safe-area-inset-left)); bottom:max(14px,env(safe-area-inset-bottom)); }
+      #controls { inset:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left)); width:auto; max-height:none; }
+      .debug-body { grid-template-columns:1fr; }
+      .cluster, .readout { grid-column:1; }
+      .cluster { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      #controls button:nth-child(odd) { border-right:1px solid var(--line); }
+      #controls button:nth-child(even) { border-right:0; }
+    }
+    @media (max-width:390px) {
+      .place-row { gap:12px; }
+      #place-name { min-width:82px; }
+    }
+    @media (max-height:520px) and (orientation:landscape) {
+      .identity { top:17%; }
+      .identity h1 { font-size:clamp(1.75rem,5.6vw,3.5rem); }
+      .place-journey { bottom:max(8px,env(safe-area-inset-bottom)); }
+      #debug-toggle { bottom:max(4px,env(safe-area-inset-bottom)); }
+    }
+    @media (pointer:coarse) {
+      #controls button { min-height:44px; }
+      #controls summary { min-height:44px; align-items:center; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.01ms !important; }
+      html.is-leaving #plate, html.is-leaving .identity, html.is-leaving .place-journey { transform:none; }
+    }
+    html.no-webgl .place-journey, html.no-webgl #debug-toggle { display:none; }
+
+    #plate-compare, #seam-comparison { display:none; }
+    html.is-comparing { --compare-top:64px; }
+    html.is-comparing .identity,
+    html.is-comparing .place-journey, html.is-comparing #debug-toggle { display:none; }
+    html.is-comparing #plate, html.is-comparing #plate-compare {
+      display:block; position:fixed; inset:auto; top:var(--compare-top); left:0;
+      width:50dvw; height:calc(100dvh - var(--compare-top));
+      touch-action:none; z-index:1;
+    }
+    html.is-comparing #plate-compare { left:50%; }
+    html.is-comparing #seam-comparison { display:block; position:fixed; inset:0; z-index:3; pointer-events:none; font:13px/1.4 var(--display); }
+    .comparison-toolbar {
+      height:var(--compare-top); display:flex; align-items:center; gap:20px;
+      padding:8px 20px; background:#101d28; border-bottom:1px solid var(--line); pointer-events:auto;
+    }
+    .comparison-toolbar strong { font-weight:550; letter-spacing:.015em; }
+    .comparison-toolbar .comparison-hint { color:var(--muted); margin-left:auto; }
+    #seam-comparison select, #seam-comparison button, #seam-comparison a {
+      min-height:44px; color:var(--ink); background:#172633; border:1px solid var(--line);
+      border-radius:4px; font:inherit; padding:0 12px;
+    }
+    #seam-comparison button, #seam-comparison select { cursor:pointer; }
+    #seam-comparison :focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+    #seam-comparison a { display:flex; align-items:center; text-decoration:none; }
+    .seam-picker { position:absolute; top:calc(var(--compare-top) + 16px); left:20px; display:flex; align-items:center; gap:10px; pointer-events:auto; }
+    .seam-picker:last-child { left:calc(50% + 20px); }
+    .seam-picker > span { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.09em; }
+    html.is-comparing #seam-comparison::after { content:""; position:absolute; top:var(--compare-top); bottom:0; left:50%; width:1px; background:var(--line); }
+    @media (max-width:720px) {
+      html.is-comparing { --compare-top:112px; }
+      .comparison-toolbar { gap:8px; padding:8px 12px; flex-wrap:wrap; align-content:center; }
+      .comparison-toolbar strong { width:100%; }
+      .comparison-toolbar .comparison-hint { display:none; }
+      #seam-comparison select, #seam-comparison button, #seam-comparison a { padding-inline:10px; }
+      html.is-comparing #plate, html.is-comparing #plate-compare { width:100dvw; height:calc((100dvh - var(--compare-top)) / 2); }
+      html.is-comparing #plate-compare { left:0; top:calc(var(--compare-top) + (100dvh - var(--compare-top)) / 2); }
+      .seam-picker { top:calc(var(--compare-top) + 8px); left:12px; }
+      .seam-picker:last-child { left:12px; top:calc(var(--compare-top) + (100dvh - var(--compare-top)) / 2 + 8px); }
+      html.is-comparing #seam-comparison::after { top:calc(var(--compare-top) + (100dvh - var(--compare-top)) / 2); bottom:auto; left:0; width:100%; height:1px; }
+    }
+  </style>
+  <noscript><style>
+    .identity { animation:none !important; opacity:1 !important; transform:none !important; filter:none !important; }
+    .place-journey, #debug-toggle { display:none !important; }
+  </style></noscript>
+</head>
+<body data-place="redwood-city">
+  <div class="fallback-scene" role="img" aria-label="Abstract cartographic field"></div>
+  <canvas id="plate" aria-label="Animated relief map of four places important to Sam Jackson">A cartographic portrait of four places important to Sam Jackson.</canvas>
+  <canvas id="plate-compare" aria-label="Right map; drag to rotate both maps, scroll to zoom"></canvas>
+  <section id="seam-comparison" aria-label="Live seam comparison">
+    <div class="comparison-toolbar">
+      <strong>Seam comparison</strong>
+      <select id="comparison-place" aria-label="Place for both maps">
+        <option value="redwood-city">The Bay</option><option value="new-haven">New Haven</option>
+        <option value="boston">Boston</option><option value="new-york">New York</option>
+      </select>
+      <button id="comparison-reset" type="button">Reset view</button>
+      <span class="comparison-hint">Views linked · drag to rotate · scroll to zoom · WASD to move</span>
+      <a href="./">Exit</a>
+    </div>
+    <label class="seam-picker"><span>View 1</span><select id="seam-left" aria-label="Seams in view 1">
+      <optgroup label="New balances">
+        <option value="d" selected>D · Balanced</option><option value="e">E · Soft variation</option><option value="f">F · More texture</option>
+      </optgroup>
+      <optgroup label="Earlier versions">
+        <option value="a">A · Original</option><option value="b">B · Subtle</option><option value="c">C · Contour breaks</option>
+      </optgroup>
+    </select></label>
+    <label class="seam-picker"><span>View 2</span><select id="seam-right" aria-label="Seams in view 2">
+      <optgroup label="New balances">
+        <option value="d">D · Balanced</option><option value="e" selected>E · Soft variation</option><option value="f">F · More texture</option>
+      </optgroup>
+      <optgroup label="Earlier versions">
+        <option value="a">A · Original</option><option value="b">B · Subtle</option><option value="c">C · Contour breaks</option>
+      </optgroup>
+    </select></label>
+  </section>
+  <main class="shell">
+    <section class="place-journey" aria-label="Explore four places">
+      <div class="place-index"><span id="place-count">01 / 04</span></div>
+      <div class="place-row">
+        <span id="place-name" aria-live="polite">The Bay</span>
+        <button id="explore-action" type="button">Explore next <span aria-hidden="true">→</span></button>
+      </div>
+    </section>
+
+    <button id="debug-toggle" type="button" aria-expanded="false" aria-controls="controls" aria-label="Open debug mode" title="Debug mode">⚙</button>
+
+    <aside id="controls" aria-label="Debug mode" hidden>
+      <div class="debug-head">
+        <span>Debug mode</span>
+        <span id="debug-place">The Bay</span>
+        <button id="debug-close" type="button" aria-label="Close debug mode">×</button>
+      </div>
+      <div class="debug-body">
+        <nav class="cluster" aria-label="Places and transitions">
+          <button data-place="redwood-city" aria-pressed="true">the bay</button>
+          <button data-place="new-haven" aria-pressed="false">new haven</button>
+          <button data-place="boston" aria-pressed="false">boston</button>
+          <button data-place="new-york" aria-pressed="false">new york</button>
+          <button data-action="random">random</button>
+          <button data-action="topology">hex</button>
+          <button data-action="resolution">256</button>
+          <button data-action="tile-mode" aria-pressed="true" title="Compare adaptive and uniform tile sizes at hex 256">Adaptive tiles</button>
+          <button data-action="fog" data-level="1" aria-pressed="true" aria-label="Fog: observed low coastal stratus">fog</button>
+        </nav>
+        <label class="pixel-quality" for="pixel-quality">Resolution
+          <select id="pixel-quality">
+            <option value="auto">Default · up to 4 MP</option>
+            <option value="800000">0.8 MP · lowest load</option>
+            <option value="1200000">1.2 MP</option>
+            <option value="1600000">1.6 MP</option>
+            <option value="2400000">2.4 MP</option>
+            <option value="4000000">4 MP · sharper</option>
+            <option value="native">Native · highest load</option>
+          </select>
+        </label>
+        <details>
+          <summary>view</summary>
+          <div class="settings">
+            <label for="hour">hour</label><input id="hour" type="range" min="0" max="24" step=".25" value="21"><button id="clock-mode" type="button" data-action="live-time" data-output="hour">live</button>
+            <label for="zoom">zoom</label><input id="zoom" type="range" min="1.25" max="12" step=".01" value="3.05"><output data-output="zoom"></output>
+            <label for="relief">relief</label><input id="relief" type="range" min="0" max="1.4" step=".01" value=".48"><output data-output="relief"></output>
+            <label for="fog">fog</label><input id="fog" type="range" min="0" max="1.4" step=".01" value=".52"><output data-output="fog"></output>
+            <label for="fog-depth">depth</label><input id="fog-depth" type="range" min="120" max="1200" step="5" value="185"><output data-output="fog-depth"></output>
+            <label for="top-blur">blur</label><input id="top-blur" type="range" min="0" max="1.2" step=".01" value=".72"><output data-output="top-blur"></output>
+          </div>
+        </details>
+        <details>
+          <summary>ink</summary>
+          <div class="settings">
+            <label for="streets">streets</label><input id="streets" type="range" min="0" max="2" step=".05" value="1"><output data-output="streets"></output>
+            <label for="off-plate">outside</label><input id="off-plate" type="range" min="0" max="2" step=".05" value="1.35"><output data-output="off-plate"></output>
+            <label for="coast">coast</label><input id="coast" type="range" min="0" max="2" step=".05" value="1"><output data-output="coast"></output>
+            <label for="contours">contours</label><input id="contours" type="range" min="0" max="2" step=".05" value="1"><output data-output="contours"></output>
+            <label for="hachures">hachures</label><input id="hachures" type="range" min="0" max="2" step=".05" value=".72"><output data-output="hachures"></output>
+            <label for="isobaths">isobaths</label><input id="isobaths" type="range" min="0" max="2" step=".05" value="1"><output data-output="isobaths"></output>
+            <label for="waves">waves</label><input id="waves" type="range" min="0" max="2" step=".05" value="1"><output data-output="waves"></output>
+            <label for="plate-weight">cells</label><input id="plate-weight" type="range" min="0" max="2" step=".05" value="1"><output data-output="plate-weight"></output>
+            <label for="boundary">focus</label><input id="boundary" type="range" min="0" max="1" step=".05" value="0"><output data-output="boundary"></output>
+          </div>
+        </details>
+        <div class="readout" aria-live="polite"><div id="phase">surveying</div><div id="status">surveying · preparing geography</div></div>
+      </div>
+    </aside>
+
+    <div id="error" role="alert" hidden></div>
+  </main>
+  <script data-cfasync="false" src="./src/places/manifest.js?build=20260901b"></script>
+  <script data-cfasync="false" type="module" src="./src/main.js?build=20260905a"></script>
+</body>
+</html>
