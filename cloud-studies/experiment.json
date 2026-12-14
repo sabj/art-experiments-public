@@ -6,7 +6,7 @@
   "status": "published",
   "public": true,
   "links": {
-    "live": "https://sabj.github.io/unpainting/demos/clouds/",
+    "live": "https://samjackson.org/experiments/clouds/",
     "code": "https://github.com/sabj/unpainting/tree/main/demos/clouds"
   },
   "publicSlug": "cloud-studies"

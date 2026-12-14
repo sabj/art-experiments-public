@@ -5,7 +5,7 @@
 
 Skies painted live from a seed.
 
-[Live](https://sabj.github.io/unpainting/demos/clouds/) · [Code](https://github.com/sabj/unpainting/tree/main/demos/clouds)
+[Live](https://samjackson.org/experiments/clouds/) · [Code](https://github.com/sabj/unpainting/tree/main/demos/clouds)
 <!-- /generated -->
 
 ## License
