@@ -13,6 +13,16 @@
       "href": "./dots-dots-dots/"
     },
     {
+      "slug": "cloud-studies",
+      "title": "Cloud Studies",
+      "description": "Skies painted live from a seed.",
+      "version": "1.0.0",
+      "date": "2026-12-09",
+      "status": "published",
+      "blog": [],
+      "href": "https://sabj.github.io/unpainting/demos/clouds/"
+    },
+    {
       "slug": "spore-studies",
       "title": "Spore Studies",
       "description": "Mushroom plates that paint themselves, then morph into one another.",

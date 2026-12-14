@@ -1,0 +1,13 @@
+{
+  "title": "Cloud Studies",
+  "description": "Skies painted live from a seed.",
+  "version": "1.0.0",
+  "date": "2026-12-09",
+  "status": "published",
+  "public": true,
+  "links": {
+    "live": "https://sabj.github.io/unpainting/demos/clouds/",
+    "code": "https://github.com/sabj/unpainting/tree/main/demos/clouds"
+  },
+  "publicSlug": "cloud-studies"
+}
