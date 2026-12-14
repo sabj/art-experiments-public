@@ -3,7 +3,7 @@
     {
       "slug": "dots-dots-dots",
       "title": "Dots Dots Dots",
-      "description": "Eight public-domain drawings and prints of ruins, rendered as interactive halftone dots. Move the pointer to disturb the dots, switch between artworks, or add your own photograph.",
+      "description": "I like the magic of economical linework, and this is the same thing with dots.",
       "version": "0.3.0",
       "date": "2026-12-13",
       "status": "published",
@@ -25,7 +25,7 @@
     {
       "slug": "dune",
       "title": "DUNE",
-      "description": "Real dune fields, drawn from their elevation data, under a sun that moves.",
+      "description": "What is it like to experience a relief map and how minimally must we change a scene (color; light; contour; height) to evoke a different place?",
       "version": "1.0.0",
       "date": "2026-09-11",
       "status": "published",
@@ -37,7 +37,7 @@
     {
       "slug": "deconstructing-paint",
       "title": "Deconstructing Paint",
-      "description": "Studies in ink, watercolor, and movement, plus a lab you can paint in.",
+      "description": "When is a work finished? What can we learn from different kinds of incompletion?",
       "version": "0.4.0",
       "date": "2026-09-05",
       "status": "published",

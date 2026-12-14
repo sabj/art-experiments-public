@@ -5,10 +5,6 @@
 
 A personal geography through four places.
 
-| Version | Date |
-|---|---|
-| 1.0.0 | 2026-08-20 |
-
 [Live](https://samjackson.org/experiments/maps/)
 <!-- /generated -->
 

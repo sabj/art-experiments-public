@@ -5,10 +5,6 @@
 
 An interactive flight through the campus.
 
-| Version | Date |
-|---|---|
-| 1.0.0 | 2026-09-01 |
-
 [Live](https://samjackson.org/experiments/yale/)
 <!-- /generated -->
 

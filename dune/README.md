@@ -3,11 +3,7 @@
 
 <img src="animation.webp" width="640" alt="DUNE">
 
-Real dune fields, drawn from their elevation data, under a sun that moves.
-
-| Version | Date |
-|---|---|
-| 1.0.0 | 2026-09-11 |
+What is it like to experience a relief map and how minimally must we change a scene (color; light; contour; height) to evoke a different place?
 
 [Live](https://samjackson.org/experiments/dune/) · [Blog](https://samjackson.org/writing/real-sand-dunes-virtual-camels/)
 <!-- /generated -->
