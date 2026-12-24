@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Block Party</title>
+<meta name="description" content="Nine marble statues carved from the block in 3D. You can carve one too.">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noai, noimageai">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M3 15V4l5-3 5 3v11z' fill='%23d9cdb4'/><path d='M3 4l5-3 5 3-3 4-4-1z' fill='%23fff'/></svg>">
+<base target="_blank">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preload" href="fonts/marcellus-400.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Marcellus and Alegreya Sans, SIL Open Font License 1.1, licences in fonts/ */
+@font-face{font-family:Marcellus;font-weight:400;font-display:swap;src:url(fonts/marcellus-400.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-weight:400;font-display:swap;src:url(fonts/alegreya-sans-400.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-weight:500;font-display:swap;src:url(fonts/alegreya-sans-500.woff2) format("woff2")}
+:root{color-scheme:dark;--base:#161411;--ink:#f5efe4;--soft:#f5efe4b3;--faint:#f5efe499;--hair:#f5efe429;--stone:#dcc7a2;--edge:28px;--out:cubic-bezier(.22,1,.36,1);--ui:"Alegreya Sans",Candara,"Gill Sans",sans-serif;--cut:Marcellus,Optima,"Palatino Linotype",serif}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--base);color:var(--ink);font:400 16px/1.42 var(--ui);overflow:hidden;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}p{margin:0}b{font-weight:400}
+main{position:fixed;inset:0;height:100dvh;overflow:hidden}
+#stage,#c{position:absolute;inset:0;width:100%;height:100%}#c{display:block;touch-action:none;cursor:grab;outline-offset:-4px}#c:active{cursor:grabbing}
+/* what floats over the stone */
+#head,#deck{position:absolute;left:0;right:0;z-index:2;pointer-events:none;transition:opacity .7s ease,transform .9s var(--out)}
+#head{top:0;padding:24px var(--edge) 64px;display:flex;justify-content:space-between;align-items:flex-start;gap:32px;background:linear-gradient(180deg,#161411c4 0,#1614116b 48%,transparent)}
+h1{font:400 clamp(28px,2.5vw,40px)/1.08 var(--cut);letter-spacing:.005em;margin:0}#sub{margin-top:7px;color:#f5efe4d1;text-shadow:0 1px 6px #0009;font-size:16px;line-height:1.35}
+#nav{flex:none;display:flex;align-items:center;gap:22px;pointer-events:auto;font-weight:500}#pick{position:relative;display:flex;gap:19px;padding-right:22px;border-right:1px solid var(--hair)}
+.q{position:relative;height:44px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;color:var(--soft);font-weight:500;transition:color .2s}.q:hover,.q[aria-current=true],.q[aria-expanded=true],.q[aria-pressed=true]{color:var(--ink)}
+.q:after{content:"";position:absolute;left:0;right:0;bottom:9px;height:1.500px;background:var(--stone);transform:scaleX(0);transform-origin:0 50%;transition:transform .45s var(--out)}.q[aria-current=true]:after,.q[aria-expanded=true]:after,#pace[aria-pressed=true]:after,#inner[aria-pressed=true]:after{transform:none}
+#deck{bottom:0;padding:84px var(--edge) 20px;background:linear-gradient(0deg,#161411d9 0,#16141199 46%,transparent)}
+#say{display:flex;justify-content:space-between;align-items:baseline;gap:24px;margin:0 0 4px 50px}#say p{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}#tool{font:400 21px/1.2 var(--cut)}#what{color:var(--soft)}
+#count{white-space:nowrap;color:var(--soft);font-variant-numeric:lining-nums tabular-nums}#blows{color:var(--ink);font-weight:500}
+#row{display:flex;align-items:flex-start;gap:26px;pointer-events:auto}#play{flex:none;width:44px;height:44px;margin:0 -10px 0 -10px;display:grid;place-items:center;border-radius:50%;transition:background .2s}#play:hover{background:#f5efe41f}#play svg{width:20px;height:20px;fill:currentColor}
+#track{flex:1;position:relative;height:58px}#segs{position:absolute;inset:0;display:flex;gap:3px}#segs button{height:58px;text-align:left;display:flex;flex-direction:column}#segs i{display:block;height:44px;position:relative}#segs i:before,#segs i:after{content:"";position:absolute;left:0;top:50%;height:3px;margin-top:-1.500px;width:100%;background:#f5efe447;transition:height .25s var(--out),margin .25s var(--out)}#segs i:after{width:var(--f,0%);background:var(--ink)}#track:hover #segs i:before,#track:hover #segs i:after{height:6px;margin-top:-3px}
+#segs span{margin-top:-8px;font-size:14px;line-height:1.1;font-weight:500;color:var(--faint);white-space:nowrap;transition:color .3s}#segs [aria-current=true] span{color:var(--ink)}#segs button:hover span{color:var(--ink)}
+#t{appearance:none;-webkit-appearance:none;position:relative;z-index:1;display:block;width:100%;height:44px;margin:0;background:none;cursor:pointer}#t::-webkit-slider-runnable-track{height:44px}#t::-moz-range-track{height:44px}#t::-webkit-slider-thumb{-webkit-appearance:none;width:3px;height:20px;margin-top:12px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 3px #16141166}#t::-moz-range-thumb{width:3px;height:20px;border:0;border-radius:2px;background:var(--ink)}
+#mine{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:84px var(--edge) 20px;background:linear-gradient(0deg,#161411d9 0,#16141199 46%,transparent);pointer-events:none;transition:opacity .7s ease;animation:in .5s}#mine>div{display:flex;justify-content:space-between;align-items:center;gap:14px 40px;flex-wrap:wrap;pointer-events:auto}#kit,#ends{display:flex;gap:26px;flex-wrap:wrap}#kit .q{font:400 21px/1 var(--cut)}#kit [aria-pressed=true]:after{transform:none}#hint{color:var(--soft);margin-bottom:2px}#take .wide{margin-left:-4px}#undo:disabled{opacity:.4;cursor:default}
+.hand #deck{display:none}.hand #c.on{cursor:crosshair}.idle #mine{opacity:0;transition-duration:1.6s}
+#tip{position:absolute;z-index:1;left:50%;bottom:92px;transform:translateX(-50%);color:var(--ink);font-size:16px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity 1s;text-shadow:0 0 14px #000c,0 1px 3px #000a}#tip.on{opacity:.9}
+.idle #head,.idle #deck,.idle #tip{opacity:0;transition-duration:1.6s}.idle #head *,.idle #deck *{pointer-events:none}.idle #head{transform:translateY(-8px)}.idle #deck{transform:translateY(8px)}.idle #c{cursor:none}
+.first #head,.first #deck,.first #tip{opacity:0}.first #head{transform:translateY(-14px)}.first #deck{transform:translateY(14px)}.first #head *,.first #deck *{pointer-events:none}
+/* on samjackson.org a round back arrow sits in the top left corner: make room, and let it leave with everything else */
+:root:has(aside[aria-label="Site navigation"]) #head{padding-left:calc(var(--edge) + 36px)}:root:has(aside[aria-label="Site navigation"]) .big #title{left:calc(var(--side) + 36px)}aside[aria-label="Site navigation"]{transition:opacity .7s}:root:has(.idle) aside[aria-label="Site navigation"]{opacity:0}
+@media(max-width:860px) and (min-height:501px){#sub{white-space:nowrap}:root:has(aside[aria-label="Site navigation"]) #pick{margin-left:-36px}}
+/* the drawer */
+#backs{position:absolute;z-index:4;top:0;right:0;bottom:0;width:min(372px,100%);padding:20px 28px 28px;overflow:auto;background:#161411eb;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-left:1px solid var(--hair);transition:transform .5s var(--out),visibility 0s;overscroll-behavior:contain}#backs[aria-hidden=true]{transform:translateX(102%);visibility:hidden;transition:transform .32s ease-in,visibility 0s .32s}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.top h2{font:400 24px/1.2 var(--cut);margin:0}.top .q{color:var(--soft);padding:0 10px;margin-right:-10px}.top .q:focus-visible{outline-offset:-4px}
+#nav{transition:opacity .35s}.open #nav{opacity:0;pointer-events:none}.open #nav *{pointer-events:none}#deck{transition:opacity .7s ease,transform .9s var(--out),right .5s var(--out)}@media(min-width:861px){.open #deck{right:min(372px,100%)}}@media(max-width:860px){.open #nav{opacity:1}}
+#backs h3{display:flex;justify-content:space-between;gap:12px;font:500 16px/1.3 var(--ui);margin:0 0 10px;color:var(--ink)}#backs h3 span{font-weight:400;color:var(--soft);text-align:right}#backs section{padding:20px 0;border-top:1px solid var(--hair)}
+.seg{display:flex;border:1px solid var(--hair);border-radius:3px}.seg button{flex:1;height:44px;font-weight:500;color:var(--soft);transition:background .2s,color .2s}.seg button+button{border-left:1px solid var(--hair)}.seg button:hover{color:var(--ink)}.seg [aria-pressed=true]{background:var(--ink);color:var(--base)}.seg [aria-pressed=true]:hover{color:var(--base)}
+#how{margin-top:10px;color:var(--soft)}
+#rooms{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}#rooms button{aspect-ratio:1;border-radius:3px;overflow:hidden;opacity:.72;outline:1.500px solid transparent;outline-offset:3px;transition:opacity .2s,outline-color .2s}#rooms img{display:block;width:100%;height:100%;object-fit:cover}#rooms button:hover{opacity:1}#rooms [aria-pressed=true]{opacity:1;outline-color:var(--stone)}#plain{margin-top:14px}
+#backs label{display:flex;align-items:center;gap:16px;height:44px;margin:8px 0 -8px;color:var(--soft)}#backs label:has(:disabled){opacity:.45}#blur,#sun{flex:1;appearance:none;-webkit-appearance:none;height:44px;background:none;cursor:pointer;margin:0}#blur::-webkit-slider-runnable-track,#sun::-webkit-slider-runnable-track{height:3px;background:#f5efe447;border-radius:2px}#blur::-moz-range-track,#sun::-moz-range-track{height:3px;background:#f5efe447;border-radius:2px}#blur::-webkit-slider-thumb,#sun::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6.500px;border-radius:50%;background:var(--ink)}#blur::-moz-range-thumb,#sun::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--ink)}
+.lone{margin:-8px 0!important}#more{display:grid}#more .q{justify-content:space-between;width:100%;color:var(--ink)}#more .q:after{display:none}#more .q span{color:var(--soft);font-weight:400}#more .q:hover{color:var(--stone)}
+#was{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#was.go{opacity:0;transform:scale(1.035);transition:opacity 1.5s cubic-bezier(.45,0,.2,1),transform 1.6s cubic-bezier(.3,0,.2,1)}
+/* small notice while something loads */
+#load{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);background:#161411e0;padding:12px 20px;border-radius:3px;max-width:calc(100% - 32px);pointer-events:none}#load:not(.big){animation:in .4s .7s both}#sheet,#title,#rule,#skip,#credit{display:none}#mini{display:block;height:2px;margin-top:9px;background:linear-gradient(90deg,var(--stone) calc(var(--p,0)*100%),#f5efe42e 0)}
+/* the road from the mountain */
+#load.big{position:fixed;inset:0;z-index:5;transform:none;max-width:none;padding:0;border-radius:0;background:#cfc1aa;color:#2a1c10;pointer-events:auto;--side:clamp(18px,3vw,56px);--foot:clamp(22px,4.4vh,46px)}#load.in{animation:in .42s ease-out}@keyframes in{from{opacity:0}}#load.lifting{pointer-events:none}.big #sheet{display:block;position:absolute;inset:0;width:100%;height:100%}
+.big #title,.big #cap,.big #rule,.big #skip{display:block;position:absolute;transition:opacity .5s}.lifting #title,.lifting #cap,.lifting #rule,.lifting #skip{opacity:0}
+.big #title{left:var(--side);top:clamp(16px,3vh,32px);font:400 clamp(17px,1.25vw,21px)/1.15 var(--cut);letter-spacing:.01em;opacity:.8}
+.big #cap{left:var(--side);bottom:calc(var(--foot) + 24px);max-width:min(38ch,24vw)}.big #ltext{display:block;white-space:nowrap;font:400 clamp(24px,2.1vw,34px)/1.12 var(--cut)}.big #credit{display:block;margin-top:7px;font:400 16px/1.36 var(--ui);text-wrap:balance;color:#2f2013d9}.big #mini{display:none!important}
+.big #rule{left:var(--side);right:var(--side);bottom:var(--foot);height:9px;--p:0}#rule:before,#rule:after{content:"";position:absolute;left:0;top:4px;height:1px;width:100%;background:#2f201359}#rule:after{height:2px;top:3.500px;width:calc(var(--p)*100%);background:#8a2a18}#ticks i,#ticks:after{content:"";position:absolute;top:0;width:1px;height:9px;background:#2f201373}#ticks:after{right:0}#ticks i.on{background:#8a2a18}
+.big #skip{right:calc(var(--side) - 12px);bottom:calc(var(--foot) + 12px);height:44px;padding:0 12px;font:500 17px/1 var(--ui);color:#2f2013}.big #skip:hover{color:#8a2a18}.big #skip[hidden]{display:none!important}.big :focus-visible{outline-color:#2f2013}
+:focus-visible{outline:2px solid var(--stone);outline-offset:3px;border-radius:2px}[hidden]{display:none!important}
+/* the small intro, ?intro=small */
+#small{display:none}.big.small #small{display:block;position:absolute;inset:0;width:100%;height:100%}.big.small :is(#title,#cap,#ticks,#skip){display:none!important}.big.small #rule{left:calc(50% - 46px);right:auto;width:92px;bottom:auto;top:calc(47% + 138px)}.big.small.grow #rule{opacity:0;transition-duration:.25s}
+/* about */
+dialog{border:1px solid var(--hair);border-radius:4px;background:#1b1815;color:var(--ink);width:min(680px,calc(100vw - 32px));max-height:min(86dvh,820px);padding:0 34px 30px;overflow:auto;overscroll-behavior:contain;font-size:17px;line-height:1.5}dialog::backdrop{background:#0b0a08b8}dialog[open]{animation:rise .5s var(--out)}dialog[open]::backdrop{animation:in .3s ease-out}@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+dialog .top{position:sticky;top:0;z-index:1;margin:0 -34px 6px;padding:18px 34px 12px;background:linear-gradient(#1b1815 78%,transparent)}dialog h2:focus{outline:0}dialog h3{font:400 21px/1.25 var(--cut);margin:28px 0 8px}dialog p{margin:0 0 12px;max-width:64ch;color:#f5efe4d9}dialog a{color:var(--stone);text-underline-offset:3px;text-decoration-thickness:1px}dialog a:hover{color:var(--ink)}#read{margin:0 0 10px;padding:0;list-style:none}#read li{padding:8px 0;border-top:1px solid var(--hair)}
+dl{margin:0 0 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 20px}dt{color:var(--soft)}dd{margin:0}
+@media(max-width:1180px){#tip{bottom:128px}}@media(max-width:1180px) and (min-width:861px){#pick{gap:14px;padding-right:16px}#nav{gap:16px}#nav .q{font-size:15px}h1{font-size:26px}}
+@media(max-width:860px){:root{--edge:18px}
+ #head{padding:14px var(--edge) 40px;display:block}h1{font-size:25px}#sub{margin-top:3px}#nav{margin-top:2px;justify-content:space-between;gap:12px}#pick{gap:18px;padding:0;border:0;overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--edge)*-1);padding:0 var(--edge);-webkit-mask:linear-gradient(90deg,#0000,#000 18px calc(100% - 40px),#0000);mask:linear-gradient(90deg,#0000,#000 18px calc(100% - 40px),#0000)}#pick::-webkit-scrollbar{display:none}#pick .q{flex:none}#nav .q{font-size:16px}#bg,#info{position:absolute;top:8px}#bg{right:calc(var(--edge) + 58px)}#info{right:var(--edge)}#head>div{padding-right:150px}
+ #deck{padding:56px var(--edge) calc(12px + env(safe-area-inset-bottom))}#say{margin:0 0 2px}#what{display:none}#tool{font-size:19px}#row{flex-wrap:wrap;gap:0 15px}#take .wide{display:none}#mine>div{gap:0 20px}#kit{gap:0 clamp(12px,3.7vw,22px)}#kit .q{font-size:17px}#ends{gap:0 20px}#track{flex:1 0 100%;order:-1;height:56px}#segs span{font-size:14px}#play{margin-right:auto}#tip{bottom:176px}
+ #backs{top:auto;left:0;width:100%;max-height:78dvh;border-left:0;border-top:1px solid var(--hair);border-radius:10px 10px 0 0;padding:12px 20px calc(20px + env(safe-area-inset-bottom))}#backs[aria-hidden=true]{transform:translateY(102%)}#backs section{padding:16px 0}#full{display:none}
+ .big #cap{max-width:calc(100% - 110px)}.big #title{right:var(--side);text-align:center}dialog{padding:0 20px 24px;max-height:90dvh}dialog .top{margin:0 -20px 4px;padding:12px 20px 10px}}
+@media(max-height:500px){#head{padding:10px var(--edge) 30px;display:flex}#head>div{padding:0}h1{font-size:22px}#sub,#say,#segs span,#tip{display:none}#nav{margin:0;gap:18px}#bg,#info{position:relative;top:auto;right:auto}#deck{padding:26px var(--edge) 4px}#row{flex-wrap:nowrap;gap:20px}#track{flex:1;order:0;height:44px}#play{margin:0 -10px}
+ #backs{left:auto;top:0;bottom:0;width:360px;max-height:none;border-radius:0;border-top:0;border-left:1px solid var(--hair)}#backs[aria-hidden=true]{transform:translateX(102%)}.big #title{display:none}.big #cap{bottom:calc(var(--foot) + 14px);max-width:46vw}.big #ltext{font-size:21px}.big #credit{font-size:15px;margin-top:3px}.big{--foot:14px}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation-duration:.01s!important}}
+</style>
+</head>
+<body class="first">
+<main>
+  <section id="stage"><canvas id="c" tabindex="0" aria-label="The block in 3D. Drag or arrow keys turn it, scroll or plus and minus zoom."></canvas><canvas id="was" hidden aria-hidden="true"></canvas></section>
+  <header id="head"><div><h1 id="name">Venus de Milo</h1><p id="sub"></p></div>
+    <nav id="nav"><div id="pick" role="group" aria-label="Statue"></div><button class="q" id="bg" aria-expanded="false" aria-controls="backs">Workshop</button><button class="q" id="info">About</button></nav></header>
+  <p id="tip"></p>
+  <section id="deck" aria-label="Playback">
+    <div id="say"><p><b id="tool">The block</b></p><div id="count"><b id="blows">0</b> <span id="unit">chisel blows</span></div></div>
+    <div id="row"><button id="play" aria-label="Play"></button><div id="track"><div id="segs"></div><input id="t" type="range" min="0" max="1" value="0" step="any" aria-label="Position in the carving"></div><button class="q" id="take" aria-label="Carve it yourself">Carve<span class="wide">it yourself</span></button><button class="q" id="inner" aria-pressed="false">See inside</button><button class="q" id="pace" aria-pressed="false">Blow by blow</button><button class="q" id="sound" aria-pressed="true">Sound on</button></div>
+  </section>
+  <section id="mine" aria-label="Carve it yourself" hidden>
+    <p id="hint"></p>
+    <div><div id="kit" role="group" aria-label="Tool"></div><div id="ends"><button class="q" id="undo" disabled>Undo</button><button class="q" id="anew">New block</button><button class="q" id="whole">Finished statue</button><button class="q" id="lay">Done</button></div></div>
+  </section>
+  <aside id="backs" inert aria-hidden="true" aria-label="Workshop">
+    <div class="top"><h2>Workshop</h2><button class="q" id="shut">Close</button></div>
+    <section><h3>Roughing out</h3><div id="modes" class="seg" role="group" aria-label="Way of roughing out"></div></section>
+    <section><h3>Background <span id="where"></span></h3><div id="rooms" role="group" aria-label="Photographed rooms"></div><div id="plain" class="seg" role="group" aria-label="Plain backgrounds"></div><label>Blur<input type="range" id="blur" min="0" max="100" aria-label="Background blur"></label></section>
+    <section><h3>Light</h3><label class="lone">Turn<input type="range" id="sun" min="0" max="100" value="50" aria-label="Turn the light round the stone"></label></section>
+    <section id="more"><button class="q" id="speed">Speed <span>1×</span></button><button class="q" id="home">Reset view</button><button class="q" id="full">Full screen</button></section>
+  </aside>
+  <div id="load" class="big" role="status"><canvas id="sheet" aria-hidden="true"></canvas><canvas id="small" aria-hidden="true"></canvas><p id="title">Block Party</p><div id="cap"><span id="ltext"></span><small id="credit"></small></div><div id="rule" aria-hidden="true"><div id="ticks"></div></div><i id="mini" style="display:none"></i><button id="skip" hidden>Skip</button></div>
+</main>
+<dialog id="dlg" aria-labelledby="dh">
+  <div class="top"><h2 id="dh" tabindex="-1" autofocus>About</h2><button class="q" id="close">Close</button></div>
+  <h3 id="about">Venus de Milo</h3><dl id="facts"></dl><p id="note"></p><ul id="read"></ul>
+  <h3>How it works</h3>
+  <p>The statues are 3D scans. A script works out the chisel blows and your browser makes them. The order is a guess, from <a href="https://web.archive.org/web/20261019215827/https://artofmaking.ac.uk/content/essays/2-stoneworking-tools-and-toolmarks-w-wootton-b-russell-p-rockwell/" rel="noopener">ancient tool marks</a> and <a href="https://www.youtube.com/watch?v=XkueS09XEFE" rel="noopener">a film of a carver at work</a>.</p>
+  <h3>Credits</h3>
+  <p>Scans, simplified: Cosmo Wenman (<a href="https://www.thingiverse.com/thing:196037">Venus</a>, <a href="https://www.thingiverse.com/thing:196038">Victory</a>, <a href="https://www.thingiverse.com/thing:32228">Horse</a>) and <a href="https://www.thingiverse.com/thing:2720417">Bin Hu</a> (Laocoön), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <a href="https://commons.wikimedia.org/wiki/File:David_(Michelangelo).stl">David</a>, <a href="https://commons.wikimedia.org/wiki/File:Scan_the_World_-_Ugolino_and_His_Sons.stl">Ugolino</a> and the <a href="https://commons.wikimedia.org/wiki/File:Scan_the_World_-_Piet%C3%A0_(Michelangelo).stl">Pietà</a>: Scan the World, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, as is their data here. <a href="https://threedscans.com/uncategorized/glycon/">Glycon</a> and <a href="https://threedscans.com/vatican-museums/hermanubis/">Hermanubis</a>: Oliver Laric's Three D Scans.</p>
+  <p>Etchings: <a href="https://www.clevelandart.org/art/1980.104">after Bruegel</a>, <a href="https://www.clevelandart.org/art/1945.301">Legros</a>, <a href="https://www.digitalcommonwealth.org/search/commonwealth:br86c274m">Piranesi</a>, <a href="https://wellcomecollection.org/works/xgkx8pjx">Strutt</a>, <a href="https://www.artic.edu/artworks/133358">Claude Lorrain</a> and the <a href="https://archive.org/details/gri_33125006581884/page/n506">Encyclopédie</a>. The stone in Claude's boat is Strutt's.</p>
+  <p>Rooms: <a href="https://polyhaven.com">Poly Haven</a>.</p>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>

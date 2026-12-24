@@ -1,0 +1,11 @@
+{
+  "title": "Block Party",
+  "description": "Nine marble statues carved from the block in 3D. You can carve one too.",
+  "version": "0.1.0",
+  "date": "2026-12-22",
+  "status": "published",
+  "public": true,
+  "links": {
+    "live": "https://samjackson.org/experiments/block-party/"
+  }
+}

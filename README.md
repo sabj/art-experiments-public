@@ -4,6 +4,7 @@ Code mirror of [samjackson.org/experiments](https://samjackson.org/experiments/)
 
 | Thumbnail | Name | Version | Date | Description | Links |
 |---|---|---|---|---|---|
+| <img src="./block-party/preview.jpeg" width="160" alt="Block Party"> | [Block Party](./block-party/) | 0.1.0 | 2026-12-22 | Nine marble statues carved from the block in 3D. You can carve one too. | [Live](https://samjackson.org/experiments/block-party/) |
 | <img src="./dots-dots-dots/preview.jpeg" width="160" alt="Dots Dots Dots"> | [Dots Dots Dots](./dots-dots-dots/) | 0.3.0 | 2026-12-13 | I like the magic of economical linework, and this is the same thing with dots. | [Live](https://samjackson.org/experiments/dots-dots-dots/) · [Blog](https://samjackson.org/writing/particles-from-prints/) |
 | <img src="./cloud-studies/preview.jpeg" width="160" alt="Cloud Studies"> | [Cloud Studies](./cloud-studies/) | 1.0.0 | 2026-12-09 | Skies painted live from a seed. | [Live](https://samjackson.org/experiments/clouds/) · [Code](https://github.com/sabj/unpainting/tree/main/demos/clouds) |
 | <img src="./spore-studies/preview.jpeg" width="160" alt="Spore Studies"> | [Spore Studies](./spore-studies/) | 1.0.0 | 2026-10-19 | Mushroom plates that paint themselves, then morph into one another. | [Live](https://samjackson.org/experiments/fungi/) · [Code](https://github.com/sabj/unpainting/tree/main/demos/fungi) |
