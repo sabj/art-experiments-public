@@ -5,7 +5,7 @@ const cutOut=(s,a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i);if(i<0||j<0)throw E
 const HEAD=VIS_F.slice(0,VIS_F.indexOf('void main()')).replace(/layout\(location=0\) out vec4 oV;layout\(location=1\) out vec4 oA;layout\(location=2\) out vec4 oX;/,'');
 // where a piece fell, the stone's distance is one flat number, and a finished figure is its own surface and nothing else
 const DONE=HEAD.replace('v=textureLod(tPhi,uvw(c),0.).r;if(uHand<.5){','v=textureLod(tPhi,uvw(c),0.).r;if(uHand<.5&&uGt>.9995)v=D;else if(uHand<.5){');if(DONE===HEAD)throw Error('lit: done');
-const NOTOOL=cutOut(DONE,' if(uTl[0].x<90.','-uTl[3].w);}'),SLIM=cutOut(NOTOOL,'for(int i=0;i<uNc;i++){float far','g*.98:w);}');
+const NOTOOL=cutOut(DONE,' if(uTl[0].x<90.','-uTl[3].w);}').replace('if(abs(d)<uS*.035)d+=uS*(.0085*vn(q*(20./uS),81)+.0035*vn(q*(75./uS),82)+.0012*vn(q*(300./uS),83));',''),SLIM=cutOut(NOTOOL,'for(int i=0;i<uNc;i++){float far','g*.98:w);}');
 const SH=`vec3 sh(vec3 n){return max(vec3(0.),uSH[0]+uSH[1]*n.y+uSH[2]*n.z+uSH[3]*n.x+uSH[4]*n.x*n.y+uSH[5]*n.y*n.z+uSH[6]*(3.*n.z*n.z-1.)+uSH[7]*n.x*n.z+uSH[8]*(n.x*n.x-n.y*n.y));}`;
 const GRAD=`// which way the surface faces, and how far off it is
 vec4 grad4(vec3 p){vec3 g=vec3(0.);for(int j=1;j<4;j+=2){float e=uH*1.1*float(j);for(int i=0;i<4;i++){vec3 k=vec3(((i+3)>>1)&1,(i>>1)&1,i&1)*2.-1.;g+=k*field(p+k*e*.5774);}if(dot(g,g)>uH*uH*.2)break;}return vec4(normalize(g+1e-7),field(p));}vec3 grad(vec3 p){vec3 g=vec3(0.);for(int j=1;j<4;j+=2){float e=uH*1.1*float(j);for(int i=0;i<4;i++){vec3 k=vec3(((i+3)>>1)&1,(i>>1)&1,i&1)*2.-1.;g+=k*field(p+k*e*.5774);}if(dot(g,g)>uH*uH*.2)break;}return normalize(g+1e-7);}
@@ -17,9 +17,9 @@ const FLOOR=`uniform float uFr,uZf,uFs;vec3 flat_(){vec2 u=(gl_FragCoord.xy/uFs*
 const QUICKLY=`uniform float uForm;float soft(vec3 p,vec3 n,bool fl){float ao=0.,w=0.,e=.0085;for(int i=0;i<5;i++){float a=exp2(-float(i)*.42);ao+=a*clamp(field(p+n*e)/e,0.,1.);w+=a;e*=2.3;}ao/=w;ao=mix(ao,ao*ao,.35);vec3 t=normalize(abs(n.z)<.9?cross(n,vec3(0,0,1)):cross(n,vec3(1,0,0))),b=cross(n,t);float wide=0.;for(int i=0;i<4;i++){float a=(float(i)+.5)*1.5707963;vec3 v=normalize(n*.75+t*cos(a)+b*sin(a));wide+=clamp(field(p+v*.15)/.12,0.,1.)*.5+clamp(field(p+v*.34)/.26,0.,1.)*.5;}ao*=mix(.35,1.,wide*.25);
  if(fl){float k=1.;for(int i=0;i<4;i++){float h=uS*(.15+.16*float(i));k*=mix(1.,clamp(field(p+vec3(0.,0.,h))/h,0.,1.),.42);}ao*=k;}return ao;}
 vec4 four(vec3 p,vec3 n){vec4 v;for(int i=0;i<4;i++)v[i]=dot(n,uLd[i])<-.35?0.:shadow(p,uLd[i],uLs[i],.5);return v;}`;
-const QUICK=SLIM+OUT+GRAD+SH+SPOT+QUICKLY.replace('uniform float uForm;','')+`void one(float k,out vec4 a,out vec4 b){vec3 q,n;float f;if(!spot(k,q,n,f)){a=vec4(f<0.?.6:1.);b=vec4((uForm>.5?sh(vec3(0.,0.,1.)):vec3(1.))*(f<0.?.5:1.),1.);return;}q+=n*.004;a=four(q,n);b=vec4((uForm>.5?sh(n):vec3(1.))*soft(q,n,false),1.);}
+const QUICK=F=>F+OUT+GRAD+SH+SPOT+QUICKLY.replace('uniform float uForm;','')+`void one(float k,out vec4 a,out vec4 b){vec3 q,n;float f;if(!spot(k,q,n,f)){a=vec4(f<0.?.6:1.);b=vec4((uForm>.5?sh(vec3(0.,0.,1.)):vec3(1.))*(f<0.?.5:1.),1.);return;}q+=n*.004;a=four(q,n);b=vec4((uForm>.5?sh(n):vec3(1.))*soft(q,n,false),1.);}
 void main(){one(0.,a0,b0);one(1.,a1,b1);}`;
-const QUICKF=SLIM+`layout(location=0) out vec4 a0;layout(location=1) out vec4 b0;`+GRAD+SH+FLOOR+QUICKLY+`void main(){vec3 p=flat_()+vec3(0.,0.,.006),n=vec3(0.,0.,1.);gF=true;a0=four(p,n);b0=vec4((uForm>.5?sh(n):vec3(1.))*soft(p,n,true),1.);}`;
+const QUICKF=F=>F+`layout(location=0) out vec4 a0;layout(location=1) out vec4 b0;`+GRAD+SH+FLOOR+QUICKLY+`void main(){vec3 p=flat_()+vec3(0.,0.,.006),n=vec3(0.,0.,1.);gF=true;a0=four(p,n);b0=vec4((uForm>.5?sh(n):vec3(1.))*soft(p,n,true),1.);}`;
 // ---------- traced
 const RAYS=`uniform vec4 uKf;uniform vec3 uRl,uRc;uniform float uSk;
 // numbers that fill space evenly from one sample to the next, so the grain goes sooner. Owen-scrambled Sobol pairs (Burley 2020)
@@ -49,13 +49,16 @@ vec3 seen(vec3 p,vec3 d,float t){vec3 q=p+d*t,n,a;if(q.z<uRm.x+.004){n=vec3(0.,0
 void start(uint s){sd=mixu(s);ix=uint(uFrame);dm=0;draw();blinds();}
 vec4 rays(vec3 p,vec3 n){vec4 v;for(int i=0;i<4;i++){vec3 l=about(uLd[i],uLs[i]);v[i]=dot(n,uLd[i])<-.4?0.:open1(p,l,uS*2.4);}return v;}`;
 // the light that comes round corners is stored as a multiple of the open room's
-const TRACE=SLIM+OUT+SH+RAYS+SPOT+`void one(float k,out vec4 a,out vec4 b){vec3 q,n;float f;if(!spot(k,q,n,f)){a=vec4(f<0.?.6:1.);b=vec4(sh(vec3(0.,0.,1.))*(f<0.?.5:1.),1.);return;}start(uint(gl_FragCoord.x)+uint(gl_FragCoord.y)*1024u+uint(uY+k)*1048576u);vec3 P=q+n*max(uH*.5,.003);a=rays(P,n);vec3 d=hemi(n);float t=go(P,d,uS*2.4);vec3 e=t<0.?amb(d)*uKf.y:min(seen(P,d,t),vec3(3.));
+const TRACE=F=>F+OUT+SH+RAYS+SPOT+`void one(float k,out vec4 a,out vec4 b){vec3 q,n;float f;if(!spot(k,q,n,f)){a=vec4(f<0.?.6:1.);b=vec4(sh(vec3(0.,0.,1.))*(f<0.?.5:1.),0.);return;}start(uint(gl_FragCoord.x)+uint(gl_FragCoord.y)*1024u+uint(uY+k)*1048576u);vec3 P=q+n*max(uH*.5,.003);a=rays(P,n);vec3 d=hemi(n);float t=go(P,d,uS*2.4);vec3 e=t<0.?amb(d)*uKf.y:min(seen(P,d,t),vec3(3.));
  // and what comes right through where the stone is thin
  float W;int i=which(4,W);vec3 l=uLd[i],y=q-n*uH*.7;float th=0.;if(dot(n,l)<.12)for(int j=0;j<14;j++){float h=-field(y+l*th);if(h<0.)break;th+=max(h,uH*.7);if(th>.09)break;}else th=1.;if(th<.09)e+=smoothstep(.12,-.30,dot(n,l))*wn[i]*W*exp(-th/(vec3(.0185,.0122,.0086)*(.6+uSk*2.)))*.18*open1(y+l*(th+uH*2.),l,uS*2.);
  b=vec4(e/(ROOM*uKf.y),1.);}
 void main(){one(0.,a0,b0);one(1.,a1,b1);}`;
-const TRACEF=SLIM+`layout(location=0) out vec4 a0;layout(location=1) out vec4 b0;`+SH+FLOOR+RAYS+`void main(){start(uint(gl_FragCoord.x)+uint(gl_FragCoord.y)*1024u);gF=true;vec3 n=vec3(0.,0.,1.),p=flat_()+vec3(0.,0.,.004),d=hemi(n),A=sh(n);a0=rays(p,n);float t=go(p,d,uS*2.4);b0=vec4(t<0.?A:min(seen(p,d,t)*.5/(ROOM*uKf.y),A),1.);}`;
-const COPY=`uniform sampler2D tA,tB,tC,tD_;`+OUT+`void main(){ivec2 f=ivec2(gl_FragCoord.xy);a0=texelFetch(tA,f,0);a1=texelFetch(tB,f,0);b0=texelFetch(tC,f,0);b1=texelFetch(tD_,f,0);}`,COPYF=`uniform sampler2D tA,tB;layout(location=0) out vec4 a0;layout(location=1) out vec4 b0;void main(){ivec2 f=ivec2(gl_FragCoord.xy);a0=texelFetch(tA,f,0);b0=texelFetch(tB,f,0);}`;
+const TRACEF=F=>F+`layout(location=0) out vec4 a0;layout(location=1) out vec4 b0;`+SH+FLOOR+RAYS+`void main(){start(uint(gl_FragCoord.x)+uint(gl_FragCoord.y)*1024u);gF=true;vec3 n=vec3(0.,0.,1.),p=flat_()+vec3(0.,0.,.004),d=hemi(n),A=sh(n);a0=rays(p,n);float t=go(p,d,uS*2.4);b0=vec4(t<0.?A:min(seen(p,d,t)*.5/(ROOM*uKf.y),A),1.);}`;
+// stored with the grain taken out: each point is averaged with neighbours on the surface that hold nearly the same light
+const COPY=`uniform sampler2D tA,tB,tC,tD_;uniform vec2 uXZ;const vec3 Y=vec3(.2126,.7152,.0722);`+OUT+`
+void calm(sampler2D sa,sampler2D sb,sampler2D ta,sampler2D tb,ivec2 f,out vec4 a,out vec4 b){vec4 a0_=texelFetch(sa,f,0),b0_=texelFetch(sb,f,0);a=a0_;b=b0_;if(b0_.a<.5)return;float g0=dot(b0_.rgb,Y),wa=1.,wb=1.;ivec2 m=ivec2(uXZ)-1;for(int l=0;l<2;l++)for(int y=-2;y<3;y++)for(int x=-2;x<3;x++){if(l==0&&x==0&&y==0)continue;ivec2 q=clamp(f+ivec2(x,y),ivec2(0),m);vec4 p=l==0?texelFetch(sa,q,0):texelFetch(ta,q,0),r=l==0?texelFetch(sb,q,0):texelFetch(tb,q,0);if(r.a<.5)continue;float d=exp(-float(x*x+y*y+l)*.30);vec4 e=p-a0_;float u=d*exp(-dot(e,e)*22.),h=(dot(r.rgb,Y)-g0)/(g0*.45+.05),v=d*exp(-h*h);a+=p*u;wa+=u;b+=r*v;wb+=v;}a/=wa;b/=wb;}
+void main(){ivec2 f=ivec2(gl_FragCoord.xy);calm(tA,tC,tB,tD_,f,a0,b0);calm(tB,tD_,tA,tC,f,a1,b1);}`,COPYF=`uniform sampler2D tA,tB;layout(location=0) out vec4 a0;layout(location=1) out vec4 b0;void main(){ivec2 f=ivec2(gl_FragCoord.xy);a0=texelFetch(tA,f,0);b0=texelFetch(tB,f,0);}`;
 // ---------- reading it back
 const LOOKUP=`uniform float uForm;uniform sampler3D tLA,tLB;uniform sampler2D tFA,tFB;uniform float uCl,uFr,uZf;const vec3 Yl=vec3(.2126,.7152,.0722);
 void kept(vec3 p,vec3 n,bool fl,out vec4 a,out vec3 b){vec3 all_=uForm>.5?sh(n):vec3(1.);vec3 u=uvw(p+n*uCl*.8);bool in_=!fl&&all(greaterThan(u,vec3(0.)))&&all(lessThan(u,vec3(1.)));if(in_){a=textureLod(tLA,u,0.);b=textureLod(tLB,u,0.).rgb;return;}
@@ -93,7 +96,7 @@ void main(){vec2 s=vU*2.-1.+uJit;ivec2 f=ivec2(gl_FragCoord.xy);float z=texelFet
 // the light meter: how bright the stone is, in 48 by 32 patches
 const METER='in vec2 vU;uniform sampler2D tA,tC;out vec4 o;void main(){vec2 m=vec2(textureSize(tA,0)),c=floor(gl_FragCoord.xy)/vec2(48.,32.);vec2 a=vec2(0.);for(int i=0;i<100;i++){ivec2 q=ivec2((c+(vec2(i%10,i/10)+.5)/10./vec2(48.,32.))*m);float s=step(.75,texelFetch(tC,q,0).a);a+=vec2(texelFetch(tA,q,0).a,1.)*s;}o=vec4(a.x/max(a.y,1.),a.y,0.,1.);}';
 
-export function light(o){const {gl,prog,ask,use,tri,tex2,tex3,QUAD}=o,NEEDS={quick:QUICK,quickf:QUICKF,trace:TRACE,tracef:TRACEF,copy:COPY,copyf:COPYF,meter:METER},P={},Q={};const A4=[0,1,2,3].map(i=>gl.COLOR_ATTACHMENT0+i),F2=256;
+export function light(o){const {gl,prog,ask,use,tri,tex2,tex3,QUAD}=o,NEEDS={quick:QUICK(SLIM),quickf:QUICKF(SLIM),trace:TRACE(SLIM),tracef:TRACEF(SLIM),quick_:QUICK(NOTOOL),quickf_:QUICKF(NOTOOL),trace_:TRACE(NOTOOL),tracef_:TRACEF(NOTOOL),copy:COPY,copyf:COPYF,meter:METER},P={},Q={};const A4=[0,1,2,3].map(i=>gl.COLOR_ATTACHMENT0+i),F2=256;
  let RAYS_N=48,V=null,floor_=null,scr=null,fine=!!gl.getExtension('EXT_color_buffer_float');
  // a shader is asked for early and used once it is ready, so the page never waits for it
  const has=(...k)=>{let ok=true;for(const n of k)if(!P[n]){Q[n]??=ask(QUAD,NEEDS[n]);if(Q[n].ok)P[n]=prog(Q[n]);else ok=false}return ok};
@@ -101,7 +104,7 @@ export function light(o){const {gl,prog,ask,use,tri,tex2,tex3,QUAD}=o,NEEDS={qui
  function open(g){if(V?.g===g)return;s.close();const q=g.f>1?2:1,[x,z,y]=[(g.m.dim[0]>>1)/q,(g.m.dim[2]>>1)/q,g.yd/q],A=tex3(x,z,y,gl.RGBA8,gl.LINEAR),B=tex3(x,z,y,hdr[0],gl.LINEAR),f=[];for(let k=0;k<y;k+=2)f.push(fb([[A,k],[A,k+1],[B,k],[B,k+1]]));RAYS_N=q>1?32:48;V={g,x,z,y,A,B,f,n:f.length,fresh:0,at:0,dirty:new Set};if(!floor_){const a=tex2(F2,F2,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,null,gl.LINEAR),b=tex2(F2,F2,...hdr,null,gl.LINEAR);floor_={a,b,f:fb([[a],[b]])}}real=null}
  const slab=(p,U,k,f)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.viewport(0,0,V.x,V.z);use(p,{...U,uGd:[V.x,V.z,V.y],uY:k*2});tri()},plane=(p,U,f)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.viewport(0,0,F2,F2);use(p,{...U,uFr:s.reach(),uZf:s.level(),uFs:F2});tri()},plain=()=>{gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.bindVertexArray(null)};
  let real=null;
- const s={get ok(){return !!P.quick&&!!V&&V.fresh>=V.n},reach:()=>V.g.m.S*2+1.05,level:()=>-.085,
+ const s={get ok(){return !!V&&V.fresh>=V.n},reach:()=>V.g.m.S*2+1.05,level:()=>-.085,
  // what the picture needs to read the stored light
  get reads(){return{uForm:real||V.form?1:0,tLA:V.A,tLB:V.B,tFA:floor_.a,tFB:floor_.b,uCl:V.g.ext[0]/V.x,uFr:s.reach(),uZf:s.level()}},
  warm(real){has('quick','quickf');if(real)has('trace','tracef','copy','copyf','meter')},
@@ -109,15 +112,16 @@ export function light(o){const {gl,prog,ask,use,tri,tex2,tex3,QUAD}=o,NEEDS={qui
  // the stone was cut between these heights of the volume, 0 to 1
  touch(a,b){if(!V)return;for(let k=Math.max(0,Math.floor(a*V.n)-1);k<=Math.min(V.n-1,Math.ceil(b*V.n));k++)V.dirty.add(k)},
  // ordinary light, all of it in this many goes. false: nothing left to do
- quick(g,U,of,going,form){if(!has('quick','quickf'))return false;U={...U,uForm:form};open(g);real=null;plain();V.form=form;const was=V.fresh>=V.n,n=Math.ceil(V.n/of);if(!going&&was&&!V.dirty.size&&V.idle>=V.n+2)return false;if(going){V.idle=0;V.fl=1}const todo=[];for(const k of V.dirty){if(todo.length>=n)break;todo.push(k);V.dirty.delete(k)}while(todo.length<n){todo.push(V.at);V.at=(V.at+1)%V.n;V.fresh=Math.min(V.n,V.fresh+1);if(!going)V.idle=(V.idle??0)+1}for(const k of new Set(todo))slab(P.quick,U,k,V.f[k]);V.floor=(V.floor??0)+1;if(V.fl&&(V.idle>=V.n||V.floor%6===1||!V.under)){plane(P.quickf,U,floor_.f);V.under=1;if(V.idle>=V.n)V.fl=0}return true},
+ quick(g,U,of,going,form){const x=U.uNc?'_':'';if(!has('quick'+x,'quickf'+x))return false;U={...U,uForm:form};open(g);real=null;plain();V.form=form;const was=V.fresh>=V.n,n=Math.ceil(V.n/of);if(!going&&was&&!V.dirty.size&&V.idle>=V.n+2)return false;if(going){V.idle=0;V.fl=1}const todo=[];for(const k of V.dirty){if(todo.length>=n)break;todo.push(k);V.dirty.delete(k)}while(todo.length<n){todo.push(V.at);V.at=(V.at+1)%V.n;V.fresh=Math.min(V.n,V.fresh+1);if(!going)V.idle=(V.idle??0)+1}for(const k of new Set(todo))slab(P['quick'+x],U,k,V.f[k]);V.floor=(V.floor??0)+1;if(V.fl&&(V.idle>=V.n||V.floor%6===1||!V.under)){plane(P['quickf'+x],U,floor_.f);V.under=1;if(V.idle>=V.n)V.fl=0}return true},
  // ---- traced. begin() starts it over, step(n) adds n passes over a slice; how far it is from 0 to 1
  begin(g,from){open(g);const a=[...Array(V.n).keys()];if(from)a.reverse();real={todo:a,k:0,n:0,floor:0,of:V.n*RAYS_N+RAYS_N};V.idle=1e9},
  stop(){if(real&&V){V.fresh=0;V.idle=0;V.under=0;V.fl=1}real=null},
  get of(){return V?.g},get done(){return real?1-(real.todo.length*RAYS_N-real.n+Math.max(0,RAYS_N-real.floor))/real.of:0},get at(){return real},
- step(U,n){if(!real||!has('trace','tracef','copy','copyf'))return false;plain();if(!scr){const t=[...Array(4)].map(()=>tex2(Math.max(V.x,F2),Math.max(V.z,F2),gl.RGBA16F,gl.RGBA,gl.HALF_FLOAT,null,gl.NEAREST));scr={t,f:fb(t.map(x=>[x])),two:fb([[t[0]],[t[2]]])}}
+ // with loose pieces on the floor the shaders that know about them are used: slower to make, so only then
+ step(U,n){const x=U.uNc?'_':'';if(!real||!has('trace'+x,'tracef'+x,'copy','copyf'))return false;plain();if(!scr){const t=[...Array(4)].map(()=>tex2(Math.max(V.x,F2),Math.max(V.z,F2),gl.RGBA16F,gl.RGBA,gl.HALF_FLOAT,null,gl.NEAREST));scr={t,f:fb(t.map(x=>[x])),two:fb([[t[0]],[t[2]]])}}
   const mix_=i=>{if(!i)return gl.disable(gl.BLEND);gl.enable(gl.BLEND);gl.blendEquation(gl.FUNC_ADD);gl.blendColor(0,0,0,1/(i+1));gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA)};
-  while(n-->0){if(real.floor<RAYS_N){mix_(real.floor);plane(P.tracef,{...U,uFrame:real.floor+1},scr.two);gl.disable(gl.BLEND);if(++real.floor===RAYS_N){gl.bindFramebuffer(gl.FRAMEBUFFER,floor_.f);gl.viewport(0,0,F2,F2);use(P.copyf,{tA:scr.t[0],tB:scr.t[2]});tri()}continue}
-   if(!real.todo.length)break;const k=real.todo[0];mix_(real.n);slab(P.trace,{...U,uFrame:real.n+1},k,scr.f);gl.disable(gl.BLEND);if(++real.n===RAYS_N){gl.bindFramebuffer(gl.FRAMEBUFFER,V.f[k]);gl.viewport(0,0,V.x,V.z);use(P.copy,{tA:scr.t[0],tB:scr.t[1],tC:scr.t[2],tD_:scr.t[3]});tri();real.n=0;real.todo.shift()}}
+  while(n-->0){if(real.floor<RAYS_N){mix_(real.floor);plane(P['tracef'+x],{...U,uFrame:real.floor+1},scr.two);gl.disable(gl.BLEND);if(++real.floor===RAYS_N){gl.bindFramebuffer(gl.FRAMEBUFFER,floor_.f);gl.viewport(0,0,F2,F2);use(P.copyf,{tA:scr.t[0],tB:scr.t[2]});tri()}continue}
+   if(!real.todo.length)break;const k=real.todo[0];mix_(real.n);slab(P['trace'+x],{...U,uFrame:real.n+1},k,scr.f);gl.disable(gl.BLEND);if(++real.n===RAYS_N){gl.bindFramebuffer(gl.FRAMEBUFFER,V.f[k]);gl.viewport(0,0,V.x,V.z);use(P.copy,{uXZ:[V.x,V.z],tA:scr.t[0],tB:scr.t[1],tC:scr.t[2],tD_:scr.t[3]});tri();real.n=0;real.todo.shift()}}
   gl.blendFunc(gl.ONE,gl.ZERO);return real.todo.length>0||real.floor<RAYS_N},
  // how bright the lighter stone is in this picture. null: hardly any stone in view
  meter(T){if(!fine)return null;if(!has('meter'))return undefined;const g=tex2(48,32,gl.RGBA16F,gl.RGBA,gl.HALF_FLOAT,null,gl.NEAREST),f=fb([[g]]),d=new Float32Array(48*32*4);plain();gl.viewport(0,0,48,32);use(P.meter,{tA:T.L,tC:T.C});tri();gl.readPixels(0,0,48,32,gl.RGBA,gl.FLOAT,d);gl.deleteTexture(g.x);gl.deleteFramebuffer(f);const v=[];for(let i=0;i<d.length;i+=4)if(d[i+1]>50)v.push(d[i]);if(v.length<12)return null;v.sort((a,b)=>a-b);return v[Math.floor(v.length*.82)]*4}};
