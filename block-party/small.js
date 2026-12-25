@@ -1,4 +1,4 @@
-// The small intro, ?intro=small : the journey sketched round one block, a hand's width across. Each stop is a share of the loading: the line underneath never runs ahead of what has arrived,
+// The tiny intro that opens the page: the journey sketched round one block, a hand's width across. Each stop is a share of the loading: the line underneath never runs ahead of what has arrived,
 // and never so fast that a stop is missed. The block's hatching belongs to its faces, so it turns with it.
 // Every line is drawn again eight times a second, a little differently, as in a hand-drawn film. Units are pixels from the middle of the block.
 const {sin,cos,min,max,PI,floor,hypot,exp,log}=Math,clamp=(x,a=0,b=1)=>min(b,max(a,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)},lerp=(a,b,k)=>a+(b-a)*k,hash=(a,b=0)=>{const s=sin(a*127.1+b*311.7)*43758.5453;return s-floor(s)};
@@ -45,6 +45,7 @@ const SCENES=[
 // what is said under each
 const WORDS=['Not to be taken for granite','A wedge issue','Block and tackle','Between an ox and a hard place','Rocking the boat','On a roll','Drawing the line','Chip, chip, hooray'];
 // the figure on the block: across and up, from -1 to 1
+const CALM=matchMedia('(prefers-reduced-motion:reduce)').matches; // then each picture stands still
 const STOP=1.22,GROW=1.3,N=SCENES.length,TURN=.62,LEAVE=.24;
 // tools: solid, put, mOf, qOf, slerp from trip.js
 export function small(cv,{solid,put,mOf,qOf,slerp,o}){if(o){OUTLINE=[];for(let i=0;i<o.length;i+=2)OUTLINE.push([o[i]/100,o[i+1]/100])}const g=cv.getContext('2d');let at=null,k=0,P=0,grow=null,was=[0,0,0,0],from=null,said='',last=0;
@@ -67,8 +68,8 @@ export function small(cv,{solid,put,mOf,qOf,slerp,o}){if(o){OUTLINE=[];for(let i
  // real: the block as the workshop will show it, or null until everything is there. fade: 0 to 1, as that one takes over. got: how much has loaded, 0 to 1
  step(now,real,fade=0,got=0){const W=innerWidth,H=innerHeight,D=min(devicePixelRatio||1,2);if(cv.width!==Math.round(W*D)||cv.height!==Math.round(H*D)){cv.width=Math.round(W*D);cv.height=Math.round(H*D)}g.setTransform(D,0,0,D,0,0);g.clearRect(...was);at??=now;last||=now;const dt=min(.05,(now-last)/1000);last=now;let t=(now-at)/1000;
   // one stop takes STOP seconds at least, and longer if the marble is still on its way
-  if(grow===null){P=min(P+dt/STOP,max(P,real?N:got*N*.985));const j=min(N-1,floor(P));if(j!==k){from={k,t};k=j;at=now;t=0}if(P>=N-1e-6&&real)grow=0}else grow+=dt;
-  const U=W<600?1:1.18,X0=W/2,Y0=H*.45,boil=floor(now/125)%4*31,w=grow??0,out=grow===null?0:clamp(w/.34),c=SCENES[k](t),u=ease(w/(GROW-.1)),box=grow!==null?[0,0,W,H]:[X0-196*U,Y0-160*U,392*U,336*U];was=box;g.globalAlpha=1-fade;
+  if(grow===null){P=min(P+dt/STOP,max(P,real?N:got*N*.985));const j=min(N-1,floor(P));if(j!==k){from={k,t};k=j;at=now;t=0}if(P>=N-1e-6&&real)grow=0}else grow+=dt;if(CALM){t=1;from=null}
+  const U=W<600?1:1.18,X0=W/2,Y0=H*.45,boil=CALM?0:floor(now/125)%4*31,w=grow??0,out=grow===null?0:clamp(w/.34),c=SCENES[k](t),u=ease(w/(GROW-.1)),box=grow!==null?[0,0,W,H]:[X0-196*U,Y0-160*U,392*U,336*U];was=box;g.globalAlpha=1-fade;
   const line=(q,t_=t,o_=out)=>{const b=ease((t_-q.t*.26)/.22),e=ease((o_*1.25-q.t*.25));if(e>=1)return;pen(q.P.map(([x,y])=>[X0+x*U,Y0+y*U]),q.w*U,q.P.length*7+floor(q.t*100)+boil,q.f===2?0:e,b,q.l,q.f?'#4a3726':'#745f47')};
   const gone=from&&t<LEAVE&&grow===null?SCENES[from.k](from.t+t).L:[];for(const q of gone)if(!q.f)line(q,9,t/LEAVE);for(const q of c.L)if(!q.f)line(q);
   {const v=(a,b,m)=>a.map((x,i)=>lerp(x,b[i],m)),lies=(j,c)=>({q:c.a?qOf(mul(Z(c.a*(1-u)),mOf(LIES[j]))):LIES[j],s:[X0+(c.x??0)*U,Y0+(c.y??0)*U]});let a=lies(k,c),hop=0;if(from&&t<TURN){const m=ease(t/TURN),b=lies(from.k,SCENES[from.k](from.t+t));a={q:slerp(b.q,a.q,m),s:v(b.s,a.s,m)};hop=sin(PI*m)}

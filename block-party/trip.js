@@ -5,7 +5,8 @@ import {POSES,SKINS,LIT,LENS,mason} from './stone.js';
 import {SHEET} from './sheet.js';
 import {small} from './small.js';
 const $=i=>document.getElementById(i),clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,k)=>a+(b-a)*k,ease=x=>{x=clamp(x);return x*x*(3-2*x)},INK=[.125,.092,.066],RED=[.47,.135,.075];
-const SMALL=new URLSearchParams(location.search).get('intro')==='small';
+// the tiny intro opens the page; ?intro=full is the long one, through the etchings
+const SMALL=new URLSearchParams(location.search).get('intro')!=='full'&&!window.HOLDAT;$('etch').hidden=$('etch').nextElementSibling.hidden=SMALL;
 const ROAD=['alps','quarry','crane','strutt','harbour','shop'];
 let T=null,trips=0,SZ=null;const been=new Set(),calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,quick=()=>window.NOTRIP||calm();
 export const sizes=()=>SZ;
