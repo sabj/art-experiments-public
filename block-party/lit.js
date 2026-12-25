@@ -61,9 +61,10 @@ void calm(sampler2D sa,sampler2D sb,sampler2D ta,sampler2D tb,ivec2 f,out vec4 a
 void main(){ivec2 f=ivec2(gl_FragCoord.xy);calm(tA,tC,tB,tD_,f,a0,b0);calm(tB,tD_,tA,tC,f,a1,b1);}`,COPYF=`uniform sampler2D tA,tB;layout(location=0) out vec4 a0;layout(location=1) out vec4 b0;void main(){ivec2 f=ivec2(gl_FragCoord.xy);a0=texelFetch(tA,f,0);b0=texelFetch(tB,f,0);}`;
 // ---------- reading it back
 const LOOKUP=`uniform float uForm;uniform sampler3D tLA,tLB;uniform sampler2D tFA,tFB;uniform float uCl,uFr,uZf;const vec3 Yl=vec3(.2126,.7152,.0722);
-void kept(vec3 p,vec3 n,bool fl,out vec4 a,out vec3 b){vec3 all_=uForm>.5?sh(n):vec3(1.);vec3 u=uvw(p+n*uCl*.8);bool in_=!fl&&all(greaterThan(u,vec3(0.)))&&all(lessThan(u,vec3(1.)));if(in_){a=textureLod(tLA,u,0.);b=textureLod(tLB,u,0.).rgb;return;}
+void kept(vec3 p,vec3 n,bool fl,out vec4 a,out vec3 b){vec3 all_=uForm>.5?sh(n):vec3(1.);vec3 u=uvw(p+n*uCl*.8);bool in_=!fl&&all(greaterThan(u,vec3(0.)))&&all(lessThan(u,vec3(1.)));vec4 ia=vec4(1.);vec3 ib=vec3(1.);float in1=0.;if(in_){ia=textureLod(tLA,u,0.);ib=textureLod(tLB,u,0.).rgb;vec3 m=min(u,1.-u);in1=p.z>.012?1.:smoothstep(0.,.12,min(m.x,m.z)); // the beams run out past the volume: no hard edge there
+  if(in1>=1.){a=ia;b=ib;return;}}
  vec2 f=p.xy/uFr*.5+.5;a=textureLod(tFA,f,0.);b=textureLod(tFB,f,0.).rgb;if(fl){if(p.z<uZf-.05){vec2 d=max(abs(p.xy)-uTb.xy,0.);float k=mix(.4,1.,smoothstep(0.,.7,length(d)));a=vec4(mix(k,1.,.4));b=all_*k;}}
- else if(abs(p.z-uZf)>.03||n.z<.5){float h=clamp((p.z-uZf)/(uS*.6),0.,1.);a=mix(a,vec4(1.),.35+.65*h);b=max(b,all_*mix(.55,1.,h));}}
+ else if(abs(p.z-uZf)>.03||n.z<.5){float h=clamp((p.z-uZf)/(uS*.6),0.,1.);a=mix(a,vec4(1.),.35+.65*h);b=max(b,all_*mix(.55,1.,h));}a=mix(a,ia,in1);b=mix(b,ib,in1);}
 `;
 // the ordinary light, reading the stored shadows
 export const LIT_F=(()=>{let s=cutOut(LIGHT_F,'float dist=length(p-uEye),wt=0.','if(st)nl=normalize(nq+n*1e-4);');const at='// fit the half-size answer to this pixel\n ';if(!s.includes(at))throw Error('lit');s=s.replace(at,'vec4 sv;vec3 kb;kept(p,n,fl,sv,kb);float ao=clamp(kb.r,0.,1.),thin=0.;vec3 nl=n;');return s.replace('void main(){',LOOKUP+'void main(){')})();
