@@ -63,14 +63,14 @@ uniform vec3 uO;uniform float uH,uY;layout(location=0) out vec4 o0;layout(locati
 float f(float k){return block(vec3(uO.x+gl_FragCoord.x*uH,uO.y+(uY+k+.5)*uH,uO.z+gl_FragCoord.y*uH)).x;}
 void main(){o0=vec4(f(0.));o1=vec4(f(1.));o2=vec4(f(2.));o3=vec4(f(3.));}`;
 export const FALL_F=`
-uniform usampler3D tF;uniform sampler3D tD;uniform vec3 uGd;uniform float uY,uH;uniform uint uEv;layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;layout(location=2) out vec4 o2;layout(location=3) out vec4 o3;
+uniform float uHf;uniform usampler3D tF;uniform sampler3D tD;uniform vec3 uGd;uniform float uY,uH;uniform uint uEv;layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;layout(location=2) out vec4 o2;layout(location=3) out vec4 o3;
 float g(ivec3 p){uint v=texelFetch(tF,clamp(p,ivec3(0),textureSize(tF,0)-1),0).r;return v>0u&&v<=uEv?1.:0.;}
-float f(float k){vec3 p=vec3(gl_FragCoord.x,gl_FragCoord.y,uY+k+.5)*.5-.5;ivec3 i=ivec3(floor(p));vec3 w=p-floor(p);float r=0.;for(int c=0;c<8;c++){ivec3 o=ivec3(c&1,(c>>1)&1,c>>2);vec3 m=mix(1.-w,w,vec3(o));r+=m.x*m.y*m.z*g(i+o);}return min((r-.12)*6.*uH,textureLod(tD,vec3(gl_FragCoord.xy,uY+k+.5)/uGd,0.).r-.3*uH);}
+float f(float k){vec3 p=vec3(gl_FragCoord.x,gl_FragCoord.y,uY+k+.5)*uHf-.5;ivec3 i=ivec3(floor(p));vec3 w=p-floor(p);float r=0.;for(int c=0;c<8;c++){ivec3 o=ivec3(c&1,(c>>1)&1,c>>2);vec3 m=mix(1.-w,w,vec3(o));r+=m.x*m.y*m.z*g(i+o);}return min((r-.12)*6.*uH,textureLod(tD,vec3(gl_FragCoord.xy,uY+k+.5)/uGd,0.).r-.3*uH);}
 void main(){o0=vec4(f(0.));o1=vec4(f(1.));o2=vec4(f(2.));o3=vec4(f(3.));}`;
 
 // what has come loose. OCC_F: the stone, coarsely, four layers to a pixel, for the page to look through. MASK_F: takes away what the mask covers, or everything else
-export const OCC_F=`uniform sampler3D tPhi;uniform ivec4 uC;uniform vec3 uGd;uniform float uH;out vec4 o;
-void main(){ivec2 f=ivec2(gl_FragCoord.xy);int k=(f.x/uC.x+f.y/uC.y*uC.w)*4;vec2 c=vec2(f.x%uC.x,f.y%uC.y)+.5;vec4 r;for(int i=0;i<4;i++)r[i]=k+i<uC.z?clamp(.5+textureLod(tPhi,vec3(c,float(k+i)+.5)*4./uGd,0.).r/(8.*uH),0.,1.):1.;o=r;}`;
+export const OCC_F=`uniform float uQ;uniform sampler3D tPhi;uniform ivec4 uC;uniform vec3 uGd;uniform float uH;out vec4 o;
+void main(){ivec2 f=ivec2(gl_FragCoord.xy);int k=(f.x/uC.x+f.y/uC.y*uC.w)*4;vec2 c=vec2(f.x%uC.x,f.y%uC.y)+.5;vec4 r;for(int i=0;i<4;i++)r[i]=k+i<uC.z?clamp(.5+textureLod(tPhi,vec3(c,float(k+i)+.5)*uQ/uGd,0.).r/(8.*uH),0.,1.):1.;o=r;}`;
 export const MASK_F=`uniform sampler3D tM;uniform vec3 uGd;uniform float uY,uH,uK,uMid;layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;layout(location=2) out vec4 o2;layout(location=3) out vec4 o3;
 vec4 f(float k){return vec4((textureLod(tM,vec3(gl_FragCoord.xy,uY+k+.5)/uGd,0.).r-uMid)*uK*16.*uH);}void main(){o0=f(0.);o1=f(1.);o2=f(2.);o3=f(3.);}`;
 
@@ -199,7 +199,7 @@ vec3 look1(vec3 d){d=normalize(d);vec2 q=vec2(fract(.5-atan(d.y,d.x)/6.2831853),
 // p is a point on the room's floor or walls. uPl: plain backdrop (its brightness, how bright dust is on it, on). uBl: blur, distance in focus
 vec3 look(vec3 v){if(uPl.z>.5){vec3 p=v+vec3(0.,0.,uRm.x+uRm.y);float r=length(p.xy)/uS,f=step(p.z,uRm.x+.001)*exp(-r*r*.35);return vec3(1.,.985,.96)*uPl.x*mix(1.,uPl.x<.2?2.2:1.06,f)/(uBg*uExpo);}
  v=spun(v);if(uBl.x<=0.)return look1(v);vec3 p=v,d=normalize(v);float far=length(vec3(v.x*uTurn.x-v.y*uTurn.y,v.x*uTurn.y+v.y*uTurn.x,v.z)+vec3(0.,0.,uRm.x+uRm.y)-uEye),r=uBl.x*clamp(1.-uBl.y/far,0.,1.)*far/length(v);if(r<.0012)return look1(v);
- vec3 a=normalize(abs(d.z)<.95?cross(d,vec3(0.,0.,1.)):vec3(1.,0.,0.)),b=cross(d,a),s=vec3(0.);float w=0.,j=uFrame>.5?6.2831853*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))+uFrame*.61803):0.,l=clamp(log2(r*.42/.00153)-(uFrame>.5?1.6:0.),0.,5.);for(int i=0;i<uNs;i++){float k=sqrt((float(i)+(uFrame>.5?fract(uFrame*.7548+j):.5))/float(uNs)),t=float(i)*2.39996+j;vec3 e=normalize(d+(a*cos(t)+b*sin(t))*k*r);vec3 c=min(dec(textureLod(tRoom,vec2(fract(.5-atan(e.y,e.x)/6.2831853),acos(clamp(e.z,-1.,1.))/3.14159265),l).rgb),vec3(14.));float h=.82+.34*k*k;s+=c*h;w+=h;}return s/w;}
+ vec3 a=normalize(abs(d.z)<.95?cross(d,vec3(0.,0.,1.)):vec3(1.,0.,0.)),b=cross(d,a),s=vec3(0.);float w=0.,j=uFrame>.5?6.2831853*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))+uFrame*.61803):0.,l=clamp(log2(r*.42/.00153)-(uFrame>.5&&uNs>12?1.6:uNs>12?0.:-.5),0.,5.);for(int i=0;i<uNs;i++){float k=sqrt((float(i)+(uFrame>.5?fract(uFrame*.7548+j):.5))/float(uNs)),t=float(i)*2.39996+j;vec3 e=normalize(d+(a*cos(t)+b*sin(t))*k*r);vec3 c=min(dec(textureLod(tRoom,vec2(fract(.5-atan(e.y,e.x)/6.2831853),acos(clamp(e.z,-1.,1.))/3.14159265),l).rgb),vec3(14.));float h=.82+.34*k*k;s+=c*h;w+=h;}return s/w;}
 vec3 back(vec3 c,float a){if(uPl.z>.5)return c;float k=smoothstep(uGr.z,uGr.w,a),g=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(g),c,mix(1.,uGr.x,k));c*=1./(1.+max(0.,g-.55)*mix(.55,1.1,k));return c*mix(1.,uGr.y,k)*mix(vec3(1.),vec3(1.02,1.,.965),k);}
 bool room(vec3 d,out vec3 p){float a=max(dot(d.xy,d.xy),1e-5),b=dot(uEye.xy,d.xy),c=dot(uEye.xy,uEye.xy)-uRm.z*uRm.z,w=(sqrt(max(b*b-a*c,0.))-b)/a;if(d.z<-1e-4){float t=(uRm.x-uEye.z)/d.z;if(t<w||w<=0.){p=uEye+d*t;return true;}}p=uEye+d*w;return false;}
 vec3 pano(sampler2D t,vec3 d,float l){vec2 q=vec2(fract(.5-atan(d.y,d.x)/6.2831853),acos(clamp(d.z,-1.,1.))/3.14159265);vec3 x=pow(textureLod(t,q,l).rgb,vec3(2.2));return x/max(1.004-x,.004);}
